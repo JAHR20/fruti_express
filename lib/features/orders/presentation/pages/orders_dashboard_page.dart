@@ -147,7 +147,7 @@ class _OrdersDashboardPageState extends State<OrdersDashboardPage>
                 final branches = state.branches;
 
                 if (branches.isEmpty) {
-                  return  Text(
+                  return Text(
                     'No hay sucursales registradas.',
                     style: TextStyle(color: colorScheme.onSurfaceVariant),
                   );
@@ -189,7 +189,7 @@ class _OrdersDashboardPageState extends State<OrdersDashboardPage>
             builder: (context, state) {
               return state.when(
                 initial: () => _NoBranchSelected(isAdmin: isGlobalAdmin),
-                loading: () =>  Center(
+                loading: () => Center(
                   child: CircularProgressIndicator(color: colorScheme.primary),
                 ),
                 error: (msg) => _ErrorView(
@@ -274,11 +274,11 @@ class _TabViews extends StatelessWidget {
           // Asignación de icono único según el estatus del tab
           final IconData emptyIcon = switch (tab.status) {
             OrderStatus.pendingPayment => Icons.receipt_long_outlined,
-            OrderStatus.confirmed      => Icons.thumb_up_alt_outlined,
-            OrderStatus.preparing      => Icons.kitchen_outlined,
-            OrderStatus.onTheWay       => Icons.delivery_dining_outlined,
-            OrderStatus.delivered      => Icons.check_circle_outline,
-            _                          => Icons.inbox_outlined,
+            OrderStatus.confirmed => Icons.thumb_up_alt_outlined,
+            OrderStatus.preparing => Icons.kitchen_outlined,
+            OrderStatus.onTheWay => Icons.delivery_dining_outlined,
+            OrderStatus.delivered => Icons.check_circle_outline,
+            _ => Icons.inbox_outlined,
           };
 
           return RefreshIndicator(
@@ -315,8 +315,11 @@ class _TabViews extends StatelessWidget {
                 isLoading: order.id == activeOrderId,
                 onTap: () => Navigator.of(context).push(
                   MaterialPageRoute(
-                    builder: (_) =>
-                        OrderDetailPage(order: order, isStaffView: true),
+                    builder: (_) => OrderDetailPage(
+                      order: order,
+                      isStaffView: true,
+                      canRefund: true,
+                    ),
                   ),
                 ),
                 onConfirm: () => onConfirm(order.id),
@@ -367,7 +370,11 @@ class _ErrorView extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(Icons.error_outline, size: 48, color: Theme.of(context).colorScheme.error),
+          Icon(
+            Icons.error_outline,
+            size: 48,
+            color: Theme.of(context).colorScheme.error,
+          ),
           const SizedBox(height: 12),
           Text(message, textAlign: TextAlign.center),
           const SizedBox(height: 16),

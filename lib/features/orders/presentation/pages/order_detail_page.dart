@@ -4,15 +4,19 @@ import 'package:fruti_express_jahr_admin/core/utils/currency_formatter.dart';
 import 'package:fruti_express_jahr_admin/features/orders/domain/entities/order.dart';
 import 'package:fruti_express_jahr_admin/features/orders/domain/entities/order_item.dart';
 import 'package:fruti_express_jahr_admin/features/orders/domain/enums/order_status.dart';
-import 'package:fruti_express_jahr_admin/features/orders/domain/services/contact_service.dart' show ContactService;
+import 'package:fruti_express_jahr_admin/features/orders/domain/services/contact_service.dart'
+    show ContactService;
 import 'package:fruti_express_jahr_admin/features/orders/domain/services/contact_service_impl.dart';
 import 'package:fruti_express_jahr_admin/features/orders/presentation/widgets/driver_quick_actions.dart';
 import 'package:fruti_express_jahr_admin/features/orders/presentation/widgets/order_status_chip.dart';
+import 'package:fruti_express_jahr_admin/features/orders/presentation/widgets/refund_section.dart';
+import 'package:fruti_express_jahr_admin/features/orders/presentation/widgets/section_card.dart';
 
 class OrderDetailPage extends StatelessWidget {
   final Order order;
   final bool isStaffView;
   final bool isDriverView;
+  final bool canRefund;
   final ContactService? contactService;
 
   const OrderDetailPage({
@@ -20,6 +24,7 @@ class OrderDetailPage extends StatelessWidget {
     required this.order,
     this.isStaffView = false,
     this.isDriverView = false,
+    this.canRefund = false,
     this.contactService,
   });
 
@@ -55,7 +60,7 @@ class OrderDetailPage extends StatelessWidget {
             ],
 
             if (isStaffView) ...[
-              _SectionCard(
+              SectionCard(
                 title: 'Acciones de entrega',
                 icon: Icons.navigation_outlined,
                 child: DriverQuickActions(
@@ -65,7 +70,7 @@ class OrderDetailPage extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 12),
-              _SectionCard(
+              SectionCard(
                 title: 'Cliente y pago',
                 icon: Icons.person_outline,
                 child: Column(
@@ -93,7 +98,7 @@ class OrderDetailPage extends StatelessWidget {
               const SizedBox(height: 12),
             ],
 
-            _SectionCard(
+            SectionCard(
               title: 'Dirección de entrega',
               icon: Icons.location_on_outlined,
               child: Text(
@@ -103,7 +108,7 @@ class OrderDetailPage extends StatelessWidget {
             ),
             const SizedBox(height: 12),
 
-            _SectionCard(
+            SectionCard(
               title: 'Productos',
               icon: Icons.shopping_bag_outlined,
               child: Column(
@@ -132,7 +137,7 @@ class OrderDetailPage extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 12),
-            _SectionCard(
+            SectionCard(
               title: 'Resumen de pago',
               icon: Icons.receipt_outlined,
               child: Column(
@@ -163,13 +168,19 @@ class OrderDetailPage extends StatelessWidget {
                 ],
               ),
             ),
+            if (canRefund &&
+                order.paymentMethod == PaymentMethodType.mercadoPago &&
+                order.status != OrderStatus.pendingPayment) ...[
+              RefundSection(order: order),
+              const SizedBox(height: 12),
+            ],
             const SizedBox(height: 12),
             if (!isStaffView && isActive && order.confirmationCode != null) ...[
               _ConfirmationCode(code: order.confirmationCode!),
               const SizedBox(height: 12),
             ],
 
-            _SectionCard(
+            SectionCard(
               title: 'Información del pedido',
               icon: Icons.info_outline,
               child: Column(
@@ -487,63 +498,6 @@ class _ConfirmationCodeState extends State<_ConfirmationCode> {
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _SectionCard extends StatelessWidget {
-  final String title;
-  final IconData icon;
-  final Widget child;
-
-  const _SectionCard({
-    required this.title,
-    required this.icon,
-    required this.child,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
-
-    return Card(
-      elevation: 2,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      child: Container(
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: colorScheme.surface,
-          borderRadius: BorderRadius.circular(12),
-          boxShadow: [
-            BoxShadow(
-              color: colorScheme.shadow.withValues(alpha: 0.04),
-              blurRadius: 8,
-              offset: const Offset(0, 2),
-            ),
-          ],
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Icon(icon, size: 18, color: colorScheme.secondaryContainer),
-                const SizedBox(width: 8),
-                Text(
-                  title,
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 15,
-                  ),
-                ),
-              ],
-            ),
-            const Divider(height: 16),
-            child,
-          ],
-        ),
       ),
     );
   }

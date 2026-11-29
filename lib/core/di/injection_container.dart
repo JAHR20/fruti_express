@@ -14,6 +14,7 @@ import 'package:fruti_express_jahr_admin/features/coupons/di/coupons_di.dart';
 import 'package:fruti_express_jahr_admin/features/delivery_preferences/di/delivery_preferences_di.dart';
 import 'package:fruti_express_jahr_admin/features/addresses/di/address_di.dart';
 import 'package:fruti_express_jahr_admin/features/payments/di/payments.dart';
+import 'package:fruti_express_jahr_admin/features/refunds/di/refunds_injection.dart';
 import 'package:fruti_express_jahr_admin/features/shipping/di/shipping_di.dart';
 import 'package:fruti_express_jahr_admin/features/inventory/di/inventory_di.dart';
 import 'package:fruti_express_jahr_admin/features/orders/di/orders_di.dart';
@@ -53,5 +54,6 @@ Future<void> init() async {
   initDeliveryPreferences(sl);
   initCoupons(sl);
   initPayments(sl);
+  initRefunds(sl);
 
 }
