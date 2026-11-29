@@ -26,10 +26,10 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 final sl = GetIt.instance;
 
-Future<void> init() async {
-  // --- DEPENDENCIAS EXTERNAS ---
-  final supabaseClient = Supabase.instance.client;
-  sl.registerLazySingleton(() => supabaseClient);
+Future<void> init({SupabaseClient? supabaseClient}) async {
+  
+  final client = supabaseClient ?? Supabase.instance.client;
+  sl.registerLazySingleton(() => client);
 
   sl.registerLazySingleton<LocationService>(() => MapboxServiceImpl());
 
@@ -55,5 +55,4 @@ Future<void> init() async {
   initCoupons(sl);
   initPayments(sl);
   initRefunds(sl);
-
 }
