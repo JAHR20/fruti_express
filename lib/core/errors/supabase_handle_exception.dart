@@ -101,9 +101,10 @@ mixin SupabaseHandleException {
     }
 
     // --- Dirección y cobertura ---
-    if (msg.contains('código postal') ||
-        msg.contains('codigo postal') ||
-        msg.contains('cobertura')) {
+    if (msg.contains('radio de cobertura debe ser mayor')) {
+      return const Failure.validation(FailureCode.invalidShippingRadius);
+    }
+    if (msg.contains('código postal') || msg.contains('codigo postal')) {
       return const Failure.validation(FailureCode.outsideCoverage);
     }
     if (msg.contains('fuera de la zona')) {

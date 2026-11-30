@@ -1,3 +1,4 @@
+import 'package:fruti_express_jahr_admin/core/utils/currency_formatter.dart';
 import 'package:fruti_express_jahr_admin/core/utils/unit_formatter.dart';
 import 'package:fruti_express_jahr_admin/features/products/domain/enums/measurement_unit.dart';
 
@@ -311,8 +312,8 @@ String translateFailure(Failure failure) {
 
     case FailureCode.couponMinAmountNotMet:
       final missingAmount = params?['missingAmount'];
-      if (missingAmount != null) {
-        return 'Agrega \$$missingAmount más a tu carrito para poder usar este cupón.';
+      if (missingAmount is num) {
+        return 'Agrega ${CurrencyFormatter.format(missingAmount.round())} más a tu carrito para poder usar este cupón.';
       }
       return 'El total de tu carrito no alcanza el monto mínimo requerido para usar este cupón.';
 
