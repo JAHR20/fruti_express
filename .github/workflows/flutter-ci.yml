@@ -1,0 +1,31 @@
+name: Flutter CI
+
+on:
+  push:
+    branches: [main]   # cambia "main" si tu rama principal se llama distinto
+  pull_request:
+
+jobs:
+  analyze-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.1'
+          channel: stable
+          cache: true
+
+      # El .env real no está en git; basta un archivo vacío para que el
+      # proyecto compile (los tests cargan sus propias variables falsas).
+      - run: touch .env
+
+      - run: flutter pub get
+
+      - run: dart run build_runner build --delete-conflicting-outputs
+
+      # Hay avisos "info" de Material pendientes de migrar; no deben bloquear.
+      - run: flutter analyze --no-fatal-infos
+
+      - run: flutter test --coverag
