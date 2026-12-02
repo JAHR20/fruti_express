@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:fruti_express_jahr_admin/features/branches/domain/entities/branch.dart';
 
 enum BranchAction { edit, changeStatus }

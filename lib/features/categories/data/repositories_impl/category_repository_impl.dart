@@ -1,5 +1,4 @@
 import 'package:fpdart/fpdart.dart';
-import 'package:fruti_express_jahr_admin/core/errors/failures.dart';
 import 'package:fruti_express_jahr_admin/core/types/result.dart';
 import 'package:fruti_express_jahr_admin/core/errors/supabase_handle_exception.dart';
 import 'package:fruti_express_jahr_admin/features/categories/data/datasources/category_remote_datasource.dart';

@@ -64,9 +64,10 @@ dependencies:
   flutter_image_compress: ^2.4.0
   google_sign_in: ^7.2.0
   flutter_svg: ^2.3.0
-  flex_color_scheme: ^8.4.0
+  flex_color_scheme: ^9.0.0
   font_awesome_flutter: ^11.0.0
   mercadopago_sdk_flutter: ^0.1.1
+  material_ui: ^1.12.0
   
 
 dev_dependencies:

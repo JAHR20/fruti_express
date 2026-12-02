@@ -114,8 +114,9 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
       idToken: idToken,
     );
 
-    if (response.user == null)
+    if (response.user == null) {
       throw Exception('Error de autenticación con Google');
+    }
 
     return await _fetchProfileFromDatabase(response.user!.id);
   }
