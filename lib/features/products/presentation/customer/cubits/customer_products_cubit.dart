@@ -199,15 +199,20 @@ class CustomerProductsCubit extends Cubit<CustomerProductsState> {
     _inventorySubscription?.cancel();
     _inventorySubscription = _watchInventoryChangesUseCase
         .execute(branchId)
-        .listen((_) {
-          if (state.isOffersMode) {
-            loadOffers(branchId, categoryId: state.offersCategoryId);
-          } else if (state.currentCategoryId != null) {
-            loadProductsByCategory(state.currentCategoryId!, branchId);
-          } else {
-            loadProductsByBranch(branchId);
-          }
-        });
+        .listen(
+          (_) {
+            if (state.isOffersMode) {
+              loadOffers(branchId, categoryId: state.offersCategoryId);
+            } else if (state.currentCategoryId != null) {
+              loadProductsByCategory(state.currentCategoryId!, branchId);
+            } else {
+              loadProductsByBranch(branchId);
+            }
+          },
+          // Un error del canal no cambia el inventario: no hay nada que
+          // recargar, y el siguiente aviso real volverá a actualizar.
+          onError: (Object error, StackTrace stackTrace) {},
+        );
   }
 
   Future<void> loadOffers(String branchId, {String? categoryId}) async {
