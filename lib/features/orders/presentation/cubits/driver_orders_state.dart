@@ -3,21 +3,30 @@ import 'package:fruti_express_jahr_admin/features/orders/domain/entities/order.d
 
 part 'driver_orders_state.freezed.dart';
 
+enum DriverOrdersStatus {
+  /// Todavía no se ha empezado a observar.
+  initial,
+
+  /// Esperando los primeros datos.
+  loading,
+
+  /// Hay datos (la lista puede estar vacía).
+  ready,
+
+  /// Falló antes de tener datos.
+  failure,
+}
+
 @freezed
 abstract class DriverOrdersState with _$DriverOrdersState {
-  const factory DriverOrdersState.initial() = _Initial;
-  const factory DriverOrdersState.loading() = _Loading;
-  const factory DriverOrdersState.loaded(List<Order> orders) = _Loaded;
-  
-  const factory DriverOrdersState.errorWithOrders({
-    required List<Order> orders,
-    required String message,
-  }) = _ErrorWithOrders;
-  
-  const factory DriverOrdersState.error(String message) = _Error;
+  const factory DriverOrdersState({
+    @Default(DriverOrdersStatus.initial) DriverOrdersStatus status,
+    @Default([]) List<Order> orders,
 
-  const factory DriverOrdersState.performingAction({
-    required List<Order> orders,
-    required String orderId,
-  }) = _PerformingAction;
+    /// Pedido sobre el que hay una acción en curso.
+    String? processingOrderId,
+
+    /// Último error. Con la lista cargada se muestra como aviso.
+    String? errorMessage,
+  }) = _DriverOrdersState;
 }

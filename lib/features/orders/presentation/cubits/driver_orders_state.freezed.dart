@@ -14,30 +14,66 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$DriverOrdersState {
 
-
+ DriverOrdersStatus get status; List<Order> get orders;/// Pedido sobre el que hay una acción en curso.
+ String? get processingOrderId;/// Último error. Con la lista cargada se muestra como aviso.
+ String? get errorMessage;
+/// Create a copy of DriverOrdersState
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$DriverOrdersStateCopyWith<DriverOrdersState> get copyWith => _$DriverOrdersStateCopyWithImpl<DriverOrdersState>(this as DriverOrdersState, _$identity);
 
 
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is DriverOrdersState);
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is DriverOrdersState&&(identical(other.status, status) || other.status == status)&&const DeepCollectionEquality().equals(other.orders, orders)&&(identical(other.processingOrderId, processingOrderId) || other.processingOrderId == processingOrderId)&&(identical(other.errorMessage, errorMessage) || other.errorMessage == errorMessage));
 }
 
 
 @override
-int get hashCode => runtimeType.hashCode;
+int get hashCode => Object.hash(runtimeType,status,const DeepCollectionEquality().hash(orders),processingOrderId,errorMessage);
 
 @override
 String toString() {
-  return 'DriverOrdersState()';
+  return 'DriverOrdersState(status: $status, orders: $orders, processingOrderId: $processingOrderId, errorMessage: $errorMessage)';
 }
 
 
 }
 
 /// @nodoc
-class $DriverOrdersStateCopyWith<$Res>  {
-$DriverOrdersStateCopyWith(DriverOrdersState _, $Res Function(DriverOrdersState) __);
+abstract mixin class $DriverOrdersStateCopyWith<$Res>  {
+  factory $DriverOrdersStateCopyWith(DriverOrdersState value, $Res Function(DriverOrdersState) _then) = _$DriverOrdersStateCopyWithImpl;
+@useResult
+$Res call({
+ DriverOrdersStatus status, List<Order> orders, String? processingOrderId, String? errorMessage
+});
+
+
+
+
+}
+/// @nodoc
+class _$DriverOrdersStateCopyWithImpl<$Res>
+    implements $DriverOrdersStateCopyWith<$Res> {
+  _$DriverOrdersStateCopyWithImpl(this._self, this._then);
+
+  final DriverOrdersState _self;
+  final $Res Function(DriverOrdersState) _then;
+
+/// Create a copy of DriverOrdersState
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? status = null,Object? orders = null,Object? processingOrderId = freezed,Object? errorMessage = freezed,}) {
+  return _then(_self.copyWith(
+status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
+as DriverOrdersStatus,orders: null == orders ? _self.orders : orders // ignore: cast_nullable_to_non_nullable
+as List<Order>,processingOrderId: freezed == processingOrderId ? _self.processingOrderId : processingOrderId // ignore: cast_nullable_to_non_nullable
+as String?,errorMessage: freezed == errorMessage ? _self.errorMessage : errorMessage // ignore: cast_nullable_to_non_nullable
+as String?,
+  ));
+}
+
 }
 
 
@@ -55,16 +91,11 @@ extension DriverOrdersStatePatterns on DriverOrdersState {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( _Initial value)?  initial,TResult Function( _Loading value)?  loading,TResult Function( _Loaded value)?  loaded,TResult Function( _ErrorWithOrders value)?  errorWithOrders,TResult Function( _Error value)?  error,TResult Function( _PerformingAction value)?  performingAction,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _DriverOrdersState value)?  $default,{required TResult orElse(),}){
 final _that = this;
 switch (_that) {
-case _Initial() when initial != null:
-return initial(_that);case _Loading() when loading != null:
-return loading(_that);case _Loaded() when loaded != null:
-return loaded(_that);case _ErrorWithOrders() when errorWithOrders != null:
-return errorWithOrders(_that);case _Error() when error != null:
-return error(_that);case _PerformingAction() when performingAction != null:
-return performingAction(_that);case _:
+case _DriverOrdersState() when $default != null:
+return $default(_that);case _:
   return orElse();
 
 }
@@ -82,16 +113,11 @@ return performingAction(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( _Initial value)  initial,required TResult Function( _Loading value)  loading,required TResult Function( _Loaded value)  loaded,required TResult Function( _ErrorWithOrders value)  errorWithOrders,required TResult Function( _Error value)  error,required TResult Function( _PerformingAction value)  performingAction,}){
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _DriverOrdersState value)  $default,){
 final _that = this;
 switch (_that) {
-case _Initial():
-return initial(_that);case _Loading():
-return loading(_that);case _Loaded():
-return loaded(_that);case _ErrorWithOrders():
-return errorWithOrders(_that);case _Error():
-return error(_that);case _PerformingAction():
-return performingAction(_that);case _:
+case _DriverOrdersState():
+return $default(_that);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -108,16 +134,11 @@ return performingAction(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( _Initial value)?  initial,TResult? Function( _Loading value)?  loading,TResult? Function( _Loaded value)?  loaded,TResult? Function( _ErrorWithOrders value)?  errorWithOrders,TResult? Function( _Error value)?  error,TResult? Function( _PerformingAction value)?  performingAction,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _DriverOrdersState value)?  $default,){
 final _that = this;
 switch (_that) {
-case _Initial() when initial != null:
-return initial(_that);case _Loading() when loading != null:
-return loading(_that);case _Loaded() when loaded != null:
-return loaded(_that);case _ErrorWithOrders() when errorWithOrders != null:
-return errorWithOrders(_that);case _Error() when error != null:
-return error(_that);case _PerformingAction() when performingAction != null:
-return performingAction(_that);case _:
+case _DriverOrdersState() when $default != null:
+return $default(_that);case _:
   return null;
 
 }
@@ -134,15 +155,10 @@ return performingAction(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  initial,TResult Function()?  loading,TResult Function( List<Order> orders)?  loaded,TResult Function( List<Order> orders,  String message)?  errorWithOrders,TResult Function( String message)?  error,TResult Function( List<Order> orders,  String orderId)?  performingAction,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( DriverOrdersStatus status,  List<Order> orders,  String? processingOrderId,  String? errorMessage)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
-case _Initial() when initial != null:
-return initial();case _Loading() when loading != null:
-return loading();case _Loaded() when loaded != null:
-return loaded(_that.orders);case _ErrorWithOrders() when errorWithOrders != null:
-return errorWithOrders(_that.orders,_that.message);case _Error() when error != null:
-return error(_that.message);case _PerformingAction() when performingAction != null:
-return performingAction(_that.orders,_that.orderId);case _:
+case _DriverOrdersState() when $default != null:
+return $default(_that.status,_that.orders,_that.processingOrderId,_that.errorMessage);case _:
   return orElse();
 
 }
@@ -160,15 +176,10 @@ return performingAction(_that.orders,_that.orderId);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  initial,required TResult Function()  loading,required TResult Function( List<Order> orders)  loaded,required TResult Function( List<Order> orders,  String message)  errorWithOrders,required TResult Function( String message)  error,required TResult Function( List<Order> orders,  String orderId)  performingAction,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( DriverOrdersStatus status,  List<Order> orders,  String? processingOrderId,  String? errorMessage)  $default,) {final _that = this;
 switch (_that) {
-case _Initial():
-return initial();case _Loading():
-return loading();case _Loaded():
-return loaded(_that.orders);case _ErrorWithOrders():
-return errorWithOrders(_that.orders,_that.message);case _Error():
-return error(_that.message);case _PerformingAction():
-return performingAction(_that.orders,_that.orderId);case _:
+case _DriverOrdersState():
+return $default(_that.status,_that.orders,_that.processingOrderId,_that.errorMessage);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -185,15 +196,10 @@ return performingAction(_that.orders,_that.orderId);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  initial,TResult? Function()?  loading,TResult? Function( List<Order> orders)?  loaded,TResult? Function( List<Order> orders,  String message)?  errorWithOrders,TResult? Function( String message)?  error,TResult? Function( List<Order> orders,  String orderId)?  performingAction,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( DriverOrdersStatus status,  List<Order> orders,  String? processingOrderId,  String? errorMessage)?  $default,) {final _that = this;
 switch (_that) {
-case _Initial() when initial != null:
-return initial();case _Loading() when loading != null:
-return loading();case _Loaded() when loaded != null:
-return loaded(_that.orders);case _ErrorWithOrders() when errorWithOrders != null:
-return errorWithOrders(_that.orders,_that.message);case _Error() when error != null:
-return error(_that.message);case _PerformingAction() when performingAction != null:
-return performingAction(_that.orders,_that.orderId);case _:
+case _DriverOrdersState() when $default != null:
+return $default(_that.status,_that.orders,_that.processingOrderId,_that.errorMessage);case _:
   return null;
 
 }
@@ -204,113 +210,54 @@ return performingAction(_that.orders,_that.orderId);case _:
 /// @nodoc
 
 
-class _Initial implements DriverOrdersState {
-  const _Initial();
+class _DriverOrdersState implements DriverOrdersState {
+  const _DriverOrdersState({this.status = DriverOrdersStatus.initial, final  List<Order> orders = const [], this.processingOrderId, this.errorMessage}): _orders = orders;
   
 
-
-
-
-
-
-@override
-bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Initial);
-}
-
-
-@override
-int get hashCode => runtimeType.hashCode;
-
-@override
-String toString() {
-  return 'DriverOrdersState.initial()';
-}
-
-
-}
-
-
-
-
-/// @nodoc
-
-
-class _Loading implements DriverOrdersState {
-  const _Loading();
-  
-
-
-
-
-
-
-@override
-bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Loading);
-}
-
-
-@override
-int get hashCode => runtimeType.hashCode;
-
-@override
-String toString() {
-  return 'DriverOrdersState.loading()';
-}
-
-
-}
-
-
-
-
-/// @nodoc
-
-
-class _Loaded implements DriverOrdersState {
-  const _Loaded(final  List<Order> orders): _orders = orders;
-  
-
+@override@JsonKey() final  DriverOrdersStatus status;
  final  List<Order> _orders;
- List<Order> get orders {
+@override@JsonKey() List<Order> get orders {
   if (_orders is EqualUnmodifiableListView) return _orders;
   // ignore: implicit_dynamic_type
   return EqualUnmodifiableListView(_orders);
 }
 
+/// Pedido sobre el que hay una acción en curso.
+@override final  String? processingOrderId;
+/// Último error. Con la lista cargada se muestra como aviso.
+@override final  String? errorMessage;
 
 /// Create a copy of DriverOrdersState
 /// with the given fields replaced by the non-null parameter values.
-@JsonKey(includeFromJson: false, includeToJson: false)
+@override @JsonKey(includeFromJson: false, includeToJson: false)
 @pragma('vm:prefer-inline')
-_$LoadedCopyWith<_Loaded> get copyWith => __$LoadedCopyWithImpl<_Loaded>(this, _$identity);
+_$DriverOrdersStateCopyWith<_DriverOrdersState> get copyWith => __$DriverOrdersStateCopyWithImpl<_DriverOrdersState>(this, _$identity);
 
 
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Loaded&&const DeepCollectionEquality().equals(other._orders, _orders));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _DriverOrdersState&&(identical(other.status, status) || other.status == status)&&const DeepCollectionEquality().equals(other._orders, _orders)&&(identical(other.processingOrderId, processingOrderId) || other.processingOrderId == processingOrderId)&&(identical(other.errorMessage, errorMessage) || other.errorMessage == errorMessage));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(_orders));
+int get hashCode => Object.hash(runtimeType,status,const DeepCollectionEquality().hash(_orders),processingOrderId,errorMessage);
 
 @override
 String toString() {
-  return 'DriverOrdersState.loaded(orders: $orders)';
+  return 'DriverOrdersState(status: $status, orders: $orders, processingOrderId: $processingOrderId, errorMessage: $errorMessage)';
 }
 
 
 }
 
 /// @nodoc
-abstract mixin class _$LoadedCopyWith<$Res> implements $DriverOrdersStateCopyWith<$Res> {
-  factory _$LoadedCopyWith(_Loaded value, $Res Function(_Loaded) _then) = __$LoadedCopyWithImpl;
-@useResult
+abstract mixin class _$DriverOrdersStateCopyWith<$Res> implements $DriverOrdersStateCopyWith<$Res> {
+  factory _$DriverOrdersStateCopyWith(_DriverOrdersState value, $Res Function(_DriverOrdersState) _then) = __$DriverOrdersStateCopyWithImpl;
+@override @useResult
 $Res call({
- List<Order> orders
+ DriverOrdersStatus status, List<Order> orders, String? processingOrderId, String? errorMessage
 });
 
 
@@ -318,233 +265,22 @@ $Res call({
 
 }
 /// @nodoc
-class __$LoadedCopyWithImpl<$Res>
-    implements _$LoadedCopyWith<$Res> {
-  __$LoadedCopyWithImpl(this._self, this._then);
+class __$DriverOrdersStateCopyWithImpl<$Res>
+    implements _$DriverOrdersStateCopyWith<$Res> {
+  __$DriverOrdersStateCopyWithImpl(this._self, this._then);
 
-  final _Loaded _self;
-  final $Res Function(_Loaded) _then;
-
-/// Create a copy of DriverOrdersState
-/// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? orders = null,}) {
-  return _then(_Loaded(
-null == orders ? _self._orders : orders // ignore: cast_nullable_to_non_nullable
-as List<Order>,
-  ));
-}
-
-
-}
-
-/// @nodoc
-
-
-class _ErrorWithOrders implements DriverOrdersState {
-  const _ErrorWithOrders({required final  List<Order> orders, required this.message}): _orders = orders;
-  
-
- final  List<Order> _orders;
- List<Order> get orders {
-  if (_orders is EqualUnmodifiableListView) return _orders;
-  // ignore: implicit_dynamic_type
-  return EqualUnmodifiableListView(_orders);
-}
-
- final  String message;
+  final _DriverOrdersState _self;
+  final $Res Function(_DriverOrdersState) _then;
 
 /// Create a copy of DriverOrdersState
 /// with the given fields replaced by the non-null parameter values.
-@JsonKey(includeFromJson: false, includeToJson: false)
-@pragma('vm:prefer-inline')
-_$ErrorWithOrdersCopyWith<_ErrorWithOrders> get copyWith => __$ErrorWithOrdersCopyWithImpl<_ErrorWithOrders>(this, _$identity);
-
-
-
-@override
-bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ErrorWithOrders&&const DeepCollectionEquality().equals(other._orders, _orders)&&(identical(other.message, message) || other.message == message));
-}
-
-
-@override
-int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(_orders),message);
-
-@override
-String toString() {
-  return 'DriverOrdersState.errorWithOrders(orders: $orders, message: $message)';
-}
-
-
-}
-
-/// @nodoc
-abstract mixin class _$ErrorWithOrdersCopyWith<$Res> implements $DriverOrdersStateCopyWith<$Res> {
-  factory _$ErrorWithOrdersCopyWith(_ErrorWithOrders value, $Res Function(_ErrorWithOrders) _then) = __$ErrorWithOrdersCopyWithImpl;
-@useResult
-$Res call({
- List<Order> orders, String message
-});
-
-
-
-
-}
-/// @nodoc
-class __$ErrorWithOrdersCopyWithImpl<$Res>
-    implements _$ErrorWithOrdersCopyWith<$Res> {
-  __$ErrorWithOrdersCopyWithImpl(this._self, this._then);
-
-  final _ErrorWithOrders _self;
-  final $Res Function(_ErrorWithOrders) _then;
-
-/// Create a copy of DriverOrdersState
-/// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? orders = null,Object? message = null,}) {
-  return _then(_ErrorWithOrders(
-orders: null == orders ? _self._orders : orders // ignore: cast_nullable_to_non_nullable
-as List<Order>,message: null == message ? _self.message : message // ignore: cast_nullable_to_non_nullable
-as String,
-  ));
-}
-
-
-}
-
-/// @nodoc
-
-
-class _Error implements DriverOrdersState {
-  const _Error(this.message);
-  
-
- final  String message;
-
-/// Create a copy of DriverOrdersState
-/// with the given fields replaced by the non-null parameter values.
-@JsonKey(includeFromJson: false, includeToJson: false)
-@pragma('vm:prefer-inline')
-_$ErrorCopyWith<_Error> get copyWith => __$ErrorCopyWithImpl<_Error>(this, _$identity);
-
-
-
-@override
-bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Error&&(identical(other.message, message) || other.message == message));
-}
-
-
-@override
-int get hashCode => Object.hash(runtimeType,message);
-
-@override
-String toString() {
-  return 'DriverOrdersState.error(message: $message)';
-}
-
-
-}
-
-/// @nodoc
-abstract mixin class _$ErrorCopyWith<$Res> implements $DriverOrdersStateCopyWith<$Res> {
-  factory _$ErrorCopyWith(_Error value, $Res Function(_Error) _then) = __$ErrorCopyWithImpl;
-@useResult
-$Res call({
- String message
-});
-
-
-
-
-}
-/// @nodoc
-class __$ErrorCopyWithImpl<$Res>
-    implements _$ErrorCopyWith<$Res> {
-  __$ErrorCopyWithImpl(this._self, this._then);
-
-  final _Error _self;
-  final $Res Function(_Error) _then;
-
-/// Create a copy of DriverOrdersState
-/// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? message = null,}) {
-  return _then(_Error(
-null == message ? _self.message : message // ignore: cast_nullable_to_non_nullable
-as String,
-  ));
-}
-
-
-}
-
-/// @nodoc
-
-
-class _PerformingAction implements DriverOrdersState {
-  const _PerformingAction({required final  List<Order> orders, required this.orderId}): _orders = orders;
-  
-
- final  List<Order> _orders;
- List<Order> get orders {
-  if (_orders is EqualUnmodifiableListView) return _orders;
-  // ignore: implicit_dynamic_type
-  return EqualUnmodifiableListView(_orders);
-}
-
- final  String orderId;
-
-/// Create a copy of DriverOrdersState
-/// with the given fields replaced by the non-null parameter values.
-@JsonKey(includeFromJson: false, includeToJson: false)
-@pragma('vm:prefer-inline')
-_$PerformingActionCopyWith<_PerformingAction> get copyWith => __$PerformingActionCopyWithImpl<_PerformingAction>(this, _$identity);
-
-
-
-@override
-bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _PerformingAction&&const DeepCollectionEquality().equals(other._orders, _orders)&&(identical(other.orderId, orderId) || other.orderId == orderId));
-}
-
-
-@override
-int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(_orders),orderId);
-
-@override
-String toString() {
-  return 'DriverOrdersState.performingAction(orders: $orders, orderId: $orderId)';
-}
-
-
-}
-
-/// @nodoc
-abstract mixin class _$PerformingActionCopyWith<$Res> implements $DriverOrdersStateCopyWith<$Res> {
-  factory _$PerformingActionCopyWith(_PerformingAction value, $Res Function(_PerformingAction) _then) = __$PerformingActionCopyWithImpl;
-@useResult
-$Res call({
- List<Order> orders, String orderId
-});
-
-
-
-
-}
-/// @nodoc
-class __$PerformingActionCopyWithImpl<$Res>
-    implements _$PerformingActionCopyWith<$Res> {
-  __$PerformingActionCopyWithImpl(this._self, this._then);
-
-  final _PerformingAction _self;
-  final $Res Function(_PerformingAction) _then;
-
-/// Create a copy of DriverOrdersState
-/// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? orders = null,Object? orderId = null,}) {
-  return _then(_PerformingAction(
-orders: null == orders ? _self._orders : orders // ignore: cast_nullable_to_non_nullable
-as List<Order>,orderId: null == orderId ? _self.orderId : orderId // ignore: cast_nullable_to_non_nullable
-as String,
+@override @pragma('vm:prefer-inline') $Res call({Object? status = null,Object? orders = null,Object? processingOrderId = freezed,Object? errorMessage = freezed,}) {
+  return _then(_DriverOrdersState(
+status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
+as DriverOrdersStatus,orders: null == orders ? _self._orders : orders // ignore: cast_nullable_to_non_nullable
+as List<Order>,processingOrderId: freezed == processingOrderId ? _self.processingOrderId : processingOrderId // ignore: cast_nullable_to_non_nullable
+as String?,errorMessage: freezed == errorMessage ? _self.errorMessage : errorMessage // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 

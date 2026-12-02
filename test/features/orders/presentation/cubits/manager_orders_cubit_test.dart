@@ -5,6 +5,7 @@ import 'package:fpdart/fpdart.dart' hide Order;
 import 'package:fruti_express_jahr_admin/core/errors/failure_code.dart';
 import 'package:fruti_express_jahr_admin/core/errors/failures.dart';
 import 'package:fruti_express_jahr_admin/features/orders/domain/entities/order.dart';
+import 'package:fruti_express_jahr_admin/features/orders/domain/enums/cancellation_reason.dart';
 import 'package:fruti_express_jahr_admin/features/orders/domain/use_cases/assign_driver_and_prepare_use_case.dart';
 import 'package:fruti_express_jahr_admin/features/orders/domain/use_cases/cancel_cash_order_use_case.dart';
 import 'package:fruti_express_jahr_admin/features/orders/domain/use_cases/confirm_cash_order_use_case.dart';
@@ -33,6 +34,7 @@ void main() {
   late ManagerOrdersCubit cubit;
   late List<ManagerOrdersState> states;
   late StreamSubscription<ManagerOrdersState> statesSubscription;
+  late MockCancelCashOrder cancelOrder;
 
   final orders = [buildOrder()];
   const offline = Failure.server(FailureCode.networkConnectionFailed);
@@ -44,11 +46,12 @@ void main() {
     assignDriver = MockAssignDriver();
     stream = StreamController<OrdersEvent>.broadcast();
     when(() => watchOrders.execute('b1')).thenAnswer((_) => stream.stream);
+    cancelOrder = MockCancelCashOrder();
 
     cubit = ManagerOrdersCubit(
       watchBranchOrdersUseCase: watchOrders,
       confirmCashOrderUseCase: confirmOrder,
-      cancelCashOrderUseCase: MockCancelCashOrder(),
+      cancelCashOrderUseCase: cancelOrder,
       assignDriverAndPrepareUseCase: assignDriver,
     );
     states = [];
@@ -122,76 +125,100 @@ void main() {
       cubit.startWatching('b1');
       await flush();
 
-      expect(states.map((s) => s.status), isNot(contains(ManagerOrdersStatus.loading)));
+      expect(
+        states.map((s) => s.status),
+        isNot(contains(ManagerOrdersStatus.loading)),
+      );
       expect(cubit.state.orders, orders);
     });
 
-    test('cambiar de sucursal muestra el cargando y no deja pedidos de la anterior', () async {
-      final other = StreamController<OrdersEvent>.broadcast();
-      when(() => watchOrders.execute('b2')).thenAnswer((_) => other.stream);
-      await startWithOrders();
+    test(
+      'cambiar de sucursal muestra el cargando y no deja pedidos de la anterior',
+      () async {
+        final other = StreamController<OrdersEvent>.broadcast();
+        when(() => watchOrders.execute('b2')).thenAnswer((_) => other.stream);
+        await startWithOrders();
 
-      cubit.startWatching('b2');
-      await flush();
+        cubit.startWatching('b2');
+        await flush();
 
-      expect(cubit.state.status, ManagerOrdersStatus.loading);
-      expect(cubit.state.orders, isEmpty);
-      await other.close();
-    });
+        expect(cubit.state.status, ManagerOrdersStatus.loading);
+        expect(cubit.state.orders, isEmpty);
+        await other.close();
+      },
+    );
 
-    test('al dejar de observar, los datos nuevos ya no cambian el estado', () async {
-      await startWithOrders();
+    test(
+      'al dejar de observar, los datos nuevos ya no cambian el estado',
+      () async {
+        await startWithOrders();
 
-      cubit.stopWatching();
-      stream.add(Right([buildOrder(id: 'o2')]));
-      await flush();
+        cubit.stopWatching();
+        stream.add(Right([buildOrder(id: 'o2')]));
+        await flush();
 
-      expect(states, isEmpty);
-      expect(cubit.state.orders, orders);
-    });
+        expect(states, isEmpty);
+        expect(cubit.state.orders, orders);
+      },
+    );
   });
 
   group('acciones del encargado', () {
-    test('confirmar un pedido marca el pedido en curso y lo libera al terminar', () async {
-      when(() => confirmOrder.execute(orderId: 'o1'))
-          .thenReturn(TaskEither.right(unit));
-      await startWithOrders();
+    test(
+      'confirmar un pedido marca el pedido en curso y lo libera al terminar',
+      () async {
+        when(
+          () => confirmOrder.execute(orderId: 'o1'),
+        ).thenReturn(TaskEither.right(unit));
+        await startWithOrders();
 
-      await cubit.confirmOrder('o1');
-      await flush();
+        await cubit.confirmOrder('o1');
+        await flush();
 
-      expect(states.map((s) => s.processingOrderId), ['o1', null]);
-      expect(cubit.state.orders, orders);
-      expect(cubit.state.errorMessage, isNull);
-    });
+        expect(states.map((s) => s.processingOrderId), ['o1', null]);
+        expect(cubit.state.orders, orders);
+        expect(cubit.state.errorMessage, isNull);
+      },
+    );
 
-    test('si el servidor rechaza la confirmación, la lista se queda y se avisa', () async {
-      when(() => confirmOrder.execute(orderId: 'o1')).thenReturn(
-        TaskEither.left(const Failure.validation(FailureCode.orderNotPending)),
-      );
-      await startWithOrders();
+    test(
+      'si el servidor rechaza la confirmación, la lista se queda y se avisa',
+      () async {
+        when(() => confirmOrder.execute(orderId: 'o1')).thenReturn(
+          TaskEither.left(
+            const Failure.validation(FailureCode.orderNotPending),
+          ),
+        );
+        await startWithOrders();
 
-      await cubit.confirmOrder('o1');
-      await flush();
+        await cubit.confirmOrder('o1');
+        await flush();
 
-      expect(cubit.state.status, ManagerOrdersStatus.ready);
-      expect(cubit.state.orders, orders);
-      expect(cubit.state.processingOrderId, isNull);
-      expect(
-        cubit.state.errorMessage,
-        'Este pedido ya no está pendiente de confirmación.',
-      );
-    });
+        expect(cubit.state.status, ManagerOrdersStatus.ready);
+        expect(cubit.state.orders, orders);
+        expect(cubit.state.processingOrderId, isNull);
+        expect(
+          cubit.state.errorMessage,
+          'Este pedido ya no está pendiente de confirmación.',
+        );
+      },
+    );
 
-    test('asignar repartidor llama al caso de uso con el pedido y el repartidor', () async {
-      when(() => assignDriver.execute(orderId: 'o1', driverId: 'd1'))
-          .thenReturn(TaskEither.right(unit));
-      await startWithOrders();
+    test(
+      'asignar repartidor llama al caso de uso con el pedido y el repartidor',
+      () async {
+        when(
+          () => assignDriver.execute(orderId: 'o1', driverId: 'd1'),
+        ).thenReturn(TaskEither.right(unit));
+        await startWithOrders();
 
-      await cubit.assignDriverAndPrepare(orderId: 'o1', driverId: 'd1');
+        await cubit.assignDriverAndPrepare(orderId: 'o1', driverId: 'd1');
 
-      verify(() => assignDriver.execute(orderId: 'o1', driverId: 'd1')).called(1);
-    });
+        verify(
+          () => assignDriver.execute(orderId: 'o1', driverId: 'd1'),
+        ).called(1);
+      },
+    );
 
     test('sin pedidos cargados no ejecuta ninguna acción', () async {
       await cubit.confirmOrder('o1');
@@ -201,12 +228,16 @@ void main() {
 
     test('mientras hay una acción en curso, ignora otra', () async {
       final completer = Completer<Either<Failure, Unit>>();
-      when(() => confirmOrder.execute(orderId: 'o1'))
-          .thenReturn(TaskEither(() => completer.future));
+      when(
+        () => confirmOrder.execute(orderId: 'o1'),
+      ).thenReturn(TaskEither(() => completer.future));
       await startWithOrders();
 
       final first = cubit.confirmOrder('o1');
-      final second = cubit.assignDriverAndPrepare(orderId: 'o2', driverId: 'd1');
+      final second = cubit.assignDriverAndPrepare(
+        orderId: 'o2',
+        driverId: 'd1',
+      );
 
       completer.complete(Right<Failure, Unit>(unit));
       await first;
@@ -214,5 +245,33 @@ void main() {
 
       verifyNever(() => assignDriver.execute(orderId: 'o2', driverId: 'd1'));
     });
+
+    test(
+      'cancelar un pedido llama al caso de uso con el motivo y la nota',
+      () async {
+        when(
+          () => cancelOrder.execute(
+            orderId: 'o1',
+            reason: CancellationReason.outOfStock,
+            note: 'sin manzanas',
+          ),
+        ).thenReturn(TaskEither.right(unit));
+        await startWithOrders();
+
+        await cubit.cancelOrder(
+          orderId: 'o1',
+          reason: CancellationReason.outOfStock,
+          note: 'sin manzanas',
+        );
+
+        verify(
+          () => cancelOrder.execute(
+            orderId: 'o1',
+            reason: CancellationReason.outOfStock,
+            note: 'sin manzanas',
+          ),
+        ).called(1);
+      },
+    );
   });
 }

@@ -1,12 +1,13 @@
 import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:fpdart/fpdart.dart' hide Order;
 import 'package:fruti_express_jahr_admin/core/errors/failures.dart';
 import 'package:fruti_express_jahr_admin/core/utils/failure_translator.dart';
 import 'package:fruti_express_jahr_admin/features/orders/domain/entities/order.dart';
 import 'package:fruti_express_jahr_admin/features/orders/domain/enums/delivery_failure_reason.dart';
-import 'package:fruti_express_jahr_admin/features/orders/domain/use_cases/confirm_delivery_use_case.dart';
 import 'package:fruti_express_jahr_admin/features/orders/domain/use_cases/confirm_delivery_params.dart';
+import 'package:fruti_express_jahr_admin/features/orders/domain/use_cases/confirm_delivery_use_case.dart';
 import 'package:fruti_express_jahr_admin/features/orders/domain/use_cases/depart_for_delivery_use_case.dart';
 import 'package:fruti_express_jahr_admin/features/orders/domain/use_cases/fail_delivery_use_case.dart';
 import 'package:fruti_express_jahr_admin/features/orders/domain/use_cases/upload_delivery_evidence_use_case.dart';
@@ -21,6 +22,7 @@ class DriverOrdersCubit extends Cubit<DriverOrdersState> {
   final FailDeliveryUseCase _failDeliveryUseCase;
 
   StreamSubscription<Either<Failure, List<Order>>>? _subscription;
+  String? _driverId;
 
   DriverOrdersCubit({
     required WatchDriverOrdersUseCase watchOrdersUseCase,
@@ -33,53 +35,76 @@ class DriverOrdersCubit extends Cubit<DriverOrdersState> {
        _confirmDeliveryUseCase = confirmDeliveryUseCase,
        _uploadEvidenceUseCase = uploadEvidenceUseCase,
        _failDeliveryUseCase = failDeliveryUseCase,
-       super(const DriverOrdersState.initial());
+       super(const DriverOrdersState());
 
   void startWatching(String driverId) {
-    emit(const DriverOrdersState.loading());
+    // Mismo repartidor y ya con datos: se vuelve a suscribir sin vaciar la lista.
+    final keepsData =
+        _driverId == driverId && state.status == DriverOrdersStatus.ready;
+    _driverId = driverId;
+
     _subscription?.cancel();
 
-    _subscription = _watchOrdersUseCase
-        .execute(driverId)
-        .listen(
-          (either) => either.fold(
-            (failure) =>
-                emit(DriverOrdersState.error(translateFailure(failure))),
-            (orders) => emit(DriverOrdersState.loaded(orders)),
-          ),
-        );
+    emit(
+      keepsData
+          ? state.copyWith(errorMessage: null)
+          : const DriverOrdersState(status: DriverOrdersStatus.loading),
+    );
+
+    _subscription = _watchOrdersUseCase.execute(driverId).listen(_onEvent);
   }
 
   void stopWatching() {
     _subscription?.cancel();
     _subscription = null;
+    _driverId = null;
+  }
+
+  void _onEvent(Either<Failure, List<Order>> event) {
+    if (isClosed) return;
+
+    event.fold(
+      (failure) {
+        final message = translateFailure(failure);
+        if (state.status == DriverOrdersStatus.ready) {
+          // Ya hay datos: se conserva la lista y solo se avisa.
+          emit(state.copyWith(errorMessage: message));
+        } else {
+          emit(
+            state.copyWith(
+              status: DriverOrdersStatus.failure,
+              errorMessage: message,
+            ),
+          );
+        }
+      },
+      (orders) => emit(
+        state.copyWith(
+          status: DriverOrdersStatus.ready,
+          orders: orders,
+          errorMessage: null,
+        ),
+      ),
+    );
   }
 
   Future<void> departForDelivery(String orderId) async {
-    final currentList = _currentOrders();
-    if (currentList == null) return;
-
-    emit(
-      DriverOrdersState.performingAction(orders: currentList, orderId: orderId),
-    );
+    if (!_begin(orderId)) return;
 
     final result = await _departForDeliveryUseCase.execute(orderId).run();
+    if (isClosed) return;
 
-    result.fold(
-      (failure) => emit(
-        DriverOrdersState.errorWithOrders(
-          orders: currentList,
-          message: translateFailure(failure),
+    result.fold(_fail, (updated) {
+      emit(
+        state.copyWith(
+          processingOrderId: null,
+          orders: [
+            for (final order in state.orders)
+              order.id == updated.id ? updated : order,
+          ],
         ),
-      ),
-      (updatedOrder) {
-        final updatedList = currentList.map((order) {
-          return order.id == updatedOrder.id ? updatedOrder : order;
-        }).toList();
-
-        emit(DriverOrdersState.loaded(updatedList));
-      },
-    );
+      );
+    });
   }
 
   Future<void> confirmDelivery({
@@ -87,36 +112,23 @@ class DriverOrdersCubit extends Cubit<DriverOrdersState> {
     String? confirmationCode,
     String? photoPath,
   }) async {
-    final currentList = _currentOrders();
-    if (currentList == null) return;
-
-    emit(
-      DriverOrdersState.performingAction(orders: currentList, orderId: orderId),
-    );
+    if (!_begin(orderId)) return;
 
     String? evidenceUrl;
     if (photoPath != null) {
-      final uploadResult = await _uploadEvidenceUseCase
+      final upload = await _uploadEvidenceUseCase
           .execute(photoPath: photoPath, orderId: orderId)
           .run();
+      if (isClosed) return;
 
-      final failed = uploadResult.fold(
-        (failure) {
-          emit(
-            DriverOrdersState.errorWithOrders(
-              orders: currentList,
-              message: translateFailure(failure),
-            ),
-          );
-          return true;
-        },
-        (url) {
-          evidenceUrl = url;
-          return false;
-        },
-      );
-
-      if (failed) return;
+      final uploadFailure = upload.fold<Failure?>((failure) => failure, (url) {
+        evidenceUrl = url;
+        return null;
+      });
+      if (uploadFailure != null) {
+        _fail(uploadFailure);
+        return;
+      }
     }
 
     final result = await _confirmDeliveryUseCase
@@ -128,16 +140,10 @@ class DriverOrdersCubit extends Cubit<DriverOrdersState> {
           ),
         )
         .run();
+    if (isClosed) return;
 
-    result.fold(
-      (failure) => emit(
-        DriverOrdersState.errorWithOrders(
-          orders: currentList,
-          message: translateFailure(failure),
-        ),
-      ),
-      (_) => emit(DriverOrdersState.loaded(currentList)),
-    );
+    // El pedido entregado sale de la lista por el stream.
+    result.fold(_fail, (_) => emit(state.copyWith(processingOrderId: null)));
   }
 
   Future<void> failDelivery({
@@ -145,35 +151,35 @@ class DriverOrdersCubit extends Cubit<DriverOrdersState> {
     required DeliveryFailureReason reason,
     String? note,
   }) async {
-    final currentList = _currentOrders();
-    if (currentList == null) return;
-
-    emit(
-      DriverOrdersState.performingAction(orders: currentList, orderId: orderId),
-    );
+    if (!_begin(orderId)) return;
 
     final result = await _failDeliveryUseCase
         .execute(orderId: orderId, reason: reason, note: note)
         .run();
+    if (isClosed) return;
 
-    result.fold(
-      (failure) => emit(
-        DriverOrdersState.errorWithOrders(
-          orders: currentList,
-          message: translateFailure(failure),
-        ),
-      ),
-      // El pedido cancelado desaparece de la lista por el stream.
-      (_) => emit(DriverOrdersState.loaded(currentList)),
-    );
+    // El pedido cancelado desaparece de la lista por el stream.
+    result.fold(_fail, (_) => emit(state.copyWith(processingOrderId: null)));
   }
 
-  List<Order>? _currentOrders() {
-    return state.maybeWhen(
-      loaded: (orders) => orders,
-      performingAction: (orders, _) => orders,
-      errorWithOrders: (orders, _) => orders,
-      orElse: () => null,
+  /// Marca el pedido como "en curso". Devuelve false si no se puede empezar:
+  /// no hay datos todavía o ya hay otra acción en marcha.
+  bool _begin(String orderId) {
+    if (state.status != DriverOrdersStatus.ready ||
+        state.processingOrderId != null) {
+      return false;
+    }
+    emit(state.copyWith(processingOrderId: orderId, errorMessage: null));
+    return true;
+  }
+
+  /// Un fallo nunca quita la lista: solo libera el pedido y deja el mensaje.
+  void _fail(Failure failure) {
+    emit(
+      state.copyWith(
+        processingOrderId: null,
+        errorMessage: translateFailure(failure),
+      ),
     );
   }
 

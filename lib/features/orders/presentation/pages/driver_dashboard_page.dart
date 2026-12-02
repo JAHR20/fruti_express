@@ -67,35 +67,39 @@ class _DriverDashboardPageState extends State<DriverDashboardPage> {
         onNavigate: _navigate,
         onLogout: () => context.read<AuthCubit>().logout(),
       ),
-      body: BlocBuilder<DriverOrdersCubit, DriverOrdersState>(
+      body: BlocConsumer<DriverOrdersCubit, DriverOrdersState>(
+        // Con la lista cargada, un error solo se avisa: no tapa los pedidos.
+        listenWhen: (previous, current) =>
+            current.status == DriverOrdersStatus.ready &&
+            current.errorMessage != null &&
+            current.errorMessage != previous.errorMessage,
+        listener: (context, state) {
+          ScaffoldMessenger.of(context)
+            ..hideCurrentSnackBar()
+            ..showSnackBar(
+              SnackBar(
+                content: Text(state.errorMessage!),
+                backgroundColor: colorScheme.error,
+              ),
+            );
+        },
         builder: (context, state) {
-          return state.when(
-            initial: () => const SizedBox.shrink(),
-            loading: () => Center(
+          return switch (state.status) {
+            DriverOrdersStatus.initial => const SizedBox.shrink(),
+            DriverOrdersStatus.loading => Center(
               child: CircularProgressIndicator(
                 color: colorScheme.primaryContainer,
               ),
             ),
-            error: (msg) => _ErrorView(
-              message: msg,
+            DriverOrdersStatus.failure => _ErrorView(
+              message: state.errorMessage ?? 'Ha ocurrido un error inesperado.',
               onRetry: () => _cubit?.startWatching(profile.id),
             ),
-            loaded: (orders) =>
-                _buildSection(orders: orders, actionOrderId: null),
-            performingAction: (orders, orderId) =>
-                _buildSection(orders: orders, actionOrderId: orderId),
-            errorWithOrders: (orders, message) {
-              WidgetsBinding.instance.addPostFrameCallback((_) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text(message),
-                    backgroundColor: colorScheme.error,
-                  ),
-                );
-              });
-              return _buildSection(orders: orders, actionOrderId: null);
-            },
-          );
+            DriverOrdersStatus.ready => _buildSection(
+              orders: state.orders,
+              actionOrderId: state.processingOrderId,
+            ),
+          };
         },
       ),
     );
