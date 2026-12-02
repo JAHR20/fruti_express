@@ -58,14 +58,10 @@ class InventoryRepositoryImpl
 
   @override
   ResultStream<List<Inventory>> watchByBranch(String branchId) {
-    return remoteDataSource
-        .watchByBranch(branchId)
-        .map<Either<Failure, List<Inventory>>>(
-          (models) => Right(models.map((m) => m.toDomain()).toList()),
-        )
-        .handleError(
-          (error) => Left(handleException(error, StackTrace.current)),
-        );
+    return toResultStream(
+      remoteDataSource.watchByBranch(branchId),
+      (models) => models.map((m) => m.toDomain()).toList(),
+    );
   }
 
   @override

@@ -1,5 +1,5 @@
+
 import 'package:fpdart/fpdart.dart' hide Order;
-import 'package:fruti_express_jahr_admin/core/errors/failures.dart';
 import 'package:fruti_express_jahr_admin/core/types/result.dart';
 import 'package:fruti_express_jahr_admin/core/errors/supabase_handle_exception.dart';
 import 'package:fruti_express_jahr_admin/features/orders/data/datasources/order_remote_datasource.dart';
@@ -68,7 +68,6 @@ class OrderRepositoryImpl
     handleException,
   );
 
-
   @override
   ResultTask<Unit> assignDriverAndPrepare({
     required String orderId,
@@ -82,30 +81,16 @@ class OrderRepositoryImpl
   }, handleException);
 
   @override
-  ResultStream<List<Order>> watchByBranch(String branchId) {
-    return remoteDatasource
-        .watchByBranch(branchId)
-        .map<Either<Failure, List<Order>>>(
-          (models) => Right(models.map((m) => m.toDomain()).toList()),
-        )
-        .handleError((e) => Left(handleException(e, StackTrace.current)));
-  }
+  ResultStream<List<Order>> watchByBranch(String branchId) => toResultStream(
+    remoteDatasource.watchByBranch(branchId),
+    (models) => models.map((m) => m.toDomain()).toList(),
+  );
 
   @override
-  ResultStream<List<Order>> watchByDriver(String driverId) {
-    return remoteDatasource
-        .watchByDriver(driverId)
-        .map(
-          (models) => Either<Failure, List<Order>>.right(
-            models.map((m) => m.toDomain()).toList(),
-          ),
-        )
-        .handleError(
-          (e) => Either<Failure, List<Order>>.left(
-            handleException(e, StackTrace.current),
-          ),
-        );
-  }
+  ResultStream<List<Order>> watchByDriver(String driverId) => toResultStream(
+    remoteDatasource.watchByDriver(driverId),
+    (models) => models.map((m) => m.toDomain()).toList(),
+  );
 
   @override
   ResultTask<OrderPreview> getOrderPreview({

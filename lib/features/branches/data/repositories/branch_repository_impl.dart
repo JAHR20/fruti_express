@@ -56,14 +56,10 @@ class BranchRepositoryImpl
 
   @override
   ResultStream<List<Branch>> watchAll() {
-    return remoteDatasource
-        .watchAll()
-        .map<Either<Failure, List<Branch>>>(
-          (models) => Right(models.map((m) => m.toDomain()).toList()),
-        )
-        .handleError(
-          (error) => Left(handleException(error, StackTrace.current)),
-        );
+    return toResultStream(
+      remoteDatasource.watchAll(),
+      (models) => models.map((m) => m.toDomain()).toList(),
+    );
   }
 
   @override
@@ -71,7 +67,7 @@ class BranchRepositoryImpl
     () => remoteDatasource.getCoverage(branchId),
     handleException,
   );
-  
+
   @override
   ResultTask<Set<String>> getBranchesWithConfiguredRates() =>
       TaskEither.tryCatch(() async {

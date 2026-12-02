@@ -10,3 +10,13 @@ FailureCode codeOf(Failure f) => f.when(
   notFound: (c) => c,
   insufficientStock: (c, _) => c,
 );
+
+Map<String, dynamic>? paramsOf(Failure f) => f.when(
+  validation: (_, p) => p,
+  unauthorized: (_, p) => p,
+  badRequest: (_, p) => p,
+  alreadyExists: (_, p) => p,
+  server: (_, p) => p,
+  notFound: (_) => null,
+  insufficientStock: (_, p) => p,
+);

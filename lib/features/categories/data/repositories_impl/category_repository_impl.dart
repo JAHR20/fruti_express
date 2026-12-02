@@ -27,18 +27,16 @@ class CategoryRepositoryImpl
   }, handleException);
 
   @override
-  ResultTask<Category?> getById(String id) =>
-      TaskEither.tryCatch(() async {
-        final model = await remoteDataSource.getById(id);
-        return model?.toDomain();
-      }, handleException);
+  ResultTask<Category?> getById(String id) => TaskEither.tryCatch(() async {
+    final model = await remoteDataSource.getById(id);
+    return model?.toDomain();
+  }, handleException);
 
   @override
-  ResultTask<Category?> getByName(String name) =>
-      TaskEither.tryCatch(() async {
-        final model = await remoteDataSource.getByName(name);
-        return model?.toDomain();
-      }, handleException);
+  ResultTask<Category?> getByName(String name) => TaskEither.tryCatch(() async {
+    final model = await remoteDataSource.getByName(name);
+    return model?.toDomain();
+  }, handleException);
 
   @override
   ResultTask<List<Category>> getByParentCategory(String? parentId) =>
@@ -49,15 +47,10 @@ class CategoryRepositoryImpl
 
   @override
   ResultStream<List<Category>> watchAll() {
-    return remoteDataSource
-        .watchAll()
-        .map<Either<Failure, List<Category>>>(
-          (models) =>
-              Right(models.map((m) => m.toDomain()).toList()),
-        )
-        .handleError(
-          (error) => Left(handleException(error, StackTrace.current)),
-        );
+    return toResultStream(
+      remoteDataSource.watchAll(),
+      (models) => models.map((m) => m.toDomain()).toList(),
+    );
   }
 
   @override

@@ -1,0 +1,54 @@
+import 'package:fruti_express_jahr_admin/core/enums/delivery_method.dart';
+import 'package:fruti_express_jahr_admin/core/enums/payment_method_type.dart';
+import 'package:fruti_express_jahr_admin/features/orders/domain/entities/order.dart';
+import 'package:fruti_express_jahr_admin/features/orders/domain/enums/order_status.dart';
+import 'package:fruti_express_jahr_admin/features/orders/domain/use_cases/create_order_params.dart';
+import 'package:fruti_express_jahr_admin/features/products/domain/enums/measurement_unit.dart';
+
+Order buildOrder({String id = 'o1', int total = 5000}) => Order(
+  id: id,
+  branchId: 'b1',
+  customerNameSnapshot: 'Ana',
+  customerPhoneSnapshot: '5550000000',
+  addressSnapshot: 'RECOGER EN SUCURSAL: Centro',
+  subtotal: total,
+  shippingCost: 0,
+  appliedDiscounts: 0,
+  total: total,
+  status: OrderStatus.pendingPayment,
+  createdAt: DateTime.utc(2026, 11, 30),
+  deliveryMethod: DeliveryMethod.pickUp,
+  items: const [],
+);
+
+CreateOrderItemParams buildItem({
+  String productId = 'p1',
+  String name = 'Manzana',
+  int quantity = 2,
+}) => CreateOrderItemParams(
+  productId: productId,
+  productNameSnapshot: name,
+  quantity: quantity,
+  unitPriceSnapshot: 2500,
+  measurementUnit: MeasurementUnit.piece,
+);
+
+CreateOrderParams buildCreateOrderParams({List<CreateOrderItemParams>? items}) =>
+    CreateOrderParams(
+      customerId: 'c1',
+      branchId: 'b1',
+      customerNameSnapshot: 'Ana',
+      customerPhoneSnapshot: '5550000000',
+      addressSnapshot: 'RECOGER EN SUCURSAL: Centro',
+      subtotal: 5000,
+      deliveryMethod: DeliveryMethod.pickUp,
+      paymentMethod: PaymentMethodType.cashOnDelivery,
+      customerLatitude: null,
+      customerLongitude: null,
+      addressId: null,
+      shippingCost: 0,
+      appliedDiscounts: 0,
+      total: 5000,
+      couponId: null,
+      items: items ?? [buildItem()],
+    );

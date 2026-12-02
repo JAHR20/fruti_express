@@ -1,6 +1,9 @@
 // lib/core/errors/supabase_handle_exception.dart
+import 'dart:async';
 import 'dart:io';
 
+import 'package:fpdart/fpdart.dart';
+import 'package:fruti_express_jahr_admin/core/types/result.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:fruti_express_jahr_admin/core/errors/failures.dart';
 import 'package:fruti_express_jahr_admin/core/errors/failure_code.dart';
@@ -49,6 +52,26 @@ mixin SupabaseHandleException {
     return Failure.server(
       FailureCode.genericError,
       params: {'detail': error.toString()},
+    );
+  }
+
+  ResultStream<T> toResultStream<M, T>(
+    Stream<M> source,
+    T Function(M data) map,
+  ) {
+    return source.transform(
+      StreamTransformer<M, Either<Failure, T>>.fromHandlers(
+        handleData: (data, sink) {
+          try {
+            sink.add(Right(map(data)));
+          } catch (error, stackTrace) {
+            sink.add(Left(handleException(error, stackTrace)));
+          }
+        },
+        handleError: (error, stackTrace, sink) {
+          sink.add(Left(handleException(error, stackTrace)));
+        },
+      ),
     );
   }
 

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -104,74 +105,101 @@ void main() {
       );
 
       expect(codeOf(failure), FailureCode.databaseError);
-      expect(paramsOf(failure), {'errorCode': '99999', 'errorMsg': 'algo falló'});
+      expect(paramsOf(failure), {
+        'errorCode': '99999',
+        'errorMsg': 'algo falló',
+      });
     });
   });
 
   group('errores de funciones SQL (P0001)', () {
     final cases = <String, Failure>{
       // Sesión y permisos
-      'Usuario no está autenticado':
-          const Failure.unauthorized(FailureCode.accessDenied),
-      'Esta sucursal no es la tuya':
-          const Failure.unauthorized(FailureCode.noPermissionInBranch),
+      'Usuario no está autenticado': const Failure.unauthorized(
+        FailureCode.accessDenied,
+      ),
+      'Esta sucursal no es la tuya': const Failure.unauthorized(
+        FailureCode.noPermissionInBranch,
+      ),
       // Sucursal y envío
-      'La sucursal no está disponible':
-          const Failure.validation(FailureCode.branchNotAvailable),
-      'La sucursal no tiene configurado el envío':
-          const Failure.validation(FailureCode.deliveryNotAvailable),
+      'La sucursal no está disponible': const Failure.validation(
+        FailureCode.branchNotAvailable,
+      ),
+      'La sucursal no tiene configurado el envío': const Failure.validation(
+        FailureCode.deliveryNotAvailable,
+      ),
       // Productos y stock
-      'El pedido no tiene productos':
-          const Failure.validation(FailureCode.emptyOrderItems),
-      'Stock insuficiente para Manzana':
-          const Failure.validation(FailureCode.insufficientAvailableStock),
-      'Producto no disponible en esta sucursal':
-          const Failure.validation(FailureCode.productNotInBranch),
-      'Producto no encontrado':
-          const Failure.validation(FailureCode.productNotInBranch),
-      'El producto no existe en esta sucursal':
-          const Failure.server(FailureCode.inventoryRecordNotFound),
+      'El pedido no tiene productos': const Failure.validation(
+        FailureCode.emptyOrderItems,
+      ),
+      'Stock insuficiente para Manzana': const Failure.validation(
+        FailureCode.insufficientAvailableStock,
+      ),
+      'Producto no disponible en esta sucursal': const Failure.validation(
+        FailureCode.productNotInBranch,
+      ),
+      'Producto no encontrado': const Failure.validation(
+        FailureCode.productNotInBranch,
+      ),
+      'El producto no existe en esta sucursal': const Failure.server(
+        FailureCode.inventoryRecordNotFound,
+      ),
       // Cupones
-      'No alcanza el mínimo de compra':
-          const Failure.validation(FailureCode.couponMinAmountNotMet),
-      'Cupón vencido':
-          const Failure.validation(FailureCode.couponExpiredOrInactive),
+      'No alcanza el mínimo de compra': const Failure.validation(
+        FailureCode.couponMinAmountNotMet,
+      ),
+      'Cupón vencido': const Failure.validation(
+        FailureCode.couponExpiredOrInactive,
+      ),
       // Dirección y cobertura
-      'Código postal sin cobertura':
-          const Failure.validation(FailureCode.outsideCoverage),
-      'Fuera de la zona de entrega':
-          const Failure.validation(FailureCode.outsideDeliveryZone),
-      'Dirección de entrega inválida':
-          const Failure.validation(FailureCode.invalidDeliveryAddress),
+      'Código postal sin cobertura': const Failure.validation(
+        FailureCode.outsideCoverage,
+      ),
+      'Fuera de la zona de entrega': const Failure.validation(
+        FailureCode.outsideDeliveryZone,
+      ),
+      'Dirección de entrega inválida': const Failure.validation(
+        FailureCode.invalidDeliveryAddress,
+      ),
       // Cancelaciones y entrega
-      'Motivo de cancelación inválido':
-          const Failure.validation(FailureCode.invalidCancellationReason),
-      'El pedido ya no se puede cancelar':
-          const Failure.validation(FailureCode.orderNotCancellable),
-      'El pedido no está listo para salir a ruta':
-          const Failure.validation(FailureCode.orderNotReadyToDepart),
-      'Código incorrecto':
-          const Failure.validation(FailureCode.incorrectDeliveryCode),
-      'El pedido no está en camino':
-          const Failure.validation(FailureCode.orderNotInTransit),
-      'Pedido no encontrado':
-          const Failure.server(FailureCode.orderNotFound),
-      'Este pedido no te está asignado':
-          const Failure.unauthorized(FailureCode.orderNotAssigned),
-      'Este pedido no pertenece a tu sucursal':
-          const Failure.unauthorized(FailureCode.orderNotInYourBranch),
-      'Motivo de entrega fallida no válido':
-          const Failure.validation(FailureCode.invalidFailureReason),
+      'Motivo de cancelación inválido': const Failure.validation(
+        FailureCode.invalidCancellationReason,
+      ),
+      'El pedido ya no se puede cancelar': const Failure.validation(
+        FailureCode.orderNotCancellable,
+      ),
+      'El pedido no está listo para salir a ruta': const Failure.validation(
+        FailureCode.orderNotReadyToDepart,
+      ),
+      'Código incorrecto': const Failure.validation(
+        FailureCode.incorrectDeliveryCode,
+      ),
+      'El pedido no está en camino': const Failure.validation(
+        FailureCode.orderNotInTransit,
+      ),
+      'Pedido no encontrado': const Failure.server(FailureCode.orderNotFound),
+      'Este pedido no te está asignado': const Failure.unauthorized(
+        FailureCode.orderNotAssigned,
+      ),
+      'Este pedido no pertenece a tu sucursal': const Failure.unauthorized(
+        FailureCode.orderNotInYourBranch,
+      ),
+      'Motivo de entrega fallida no válido': const Failure.validation(
+        FailureCode.invalidFailureReason,
+      ),
       'Este pedido está pagado con tarjeta y requiere un reembolso':
           const Failure.validation(FailureCode.cardOrderNeedsRefund),
       'Los pedidos con tarjeta se confirman al acreditarse':
           const Failure.validation(FailureCode.cardOrderNotConfirmable),
-      'El pedido no está pendiente de confirmación':
-          const Failure.validation(FailureCode.orderNotPending),
-      'El pedido debe estar confirmado':
-          const Failure.validation(FailureCode.orderNotConfirmed),
-      'El repartidor no es válido para esta sucursal':
-          const Failure.validation(FailureCode.invalidDriverForBranch),
+      'El pedido no está pendiente de confirmación': const Failure.validation(
+        FailureCode.orderNotPending,
+      ),
+      'El pedido debe estar confirmado': const Failure.validation(
+        FailureCode.orderNotConfirmed,
+      ),
+      'El repartidor no es válido para esta sucursal': const Failure.validation(
+        FailureCode.invalidDriverForBranch,
+      ),
     };
 
     for (final entry in cases.entries) {
@@ -231,6 +259,47 @@ void main() {
 
       expect(codeOf(failure), FailureCode.genericError);
       expect(paramsOf(failure), {'detail': 'Exception: boom'});
+    });
+  });
+
+  group('toResultStream', () {
+    test('cada dato sale como Right con la conversión aplicada', () async {
+      final events = await handler
+          .toResultStream<int, String>(
+            Stream.fromIterable([1, 2]),
+            (n) => 'n$n',
+          )
+          .toList();
+
+      expect(events.map((e) => e.getOrElse((_) => '?')).toList(), ['n1', 'n2']);
+    });
+
+    test('un error sale como Left y el flujo sigue vivo', () async {
+      final controller = StreamController<int>();
+      final future = handler
+          .toResultStream<int, String>(controller.stream, (n) => 'n$n')
+          .toList();
+
+      controller
+        ..add(1)
+        ..addError(Exception('boom'))
+        ..add(2);
+      await controller.close();
+      final events = await future;
+
+      expect(events.map((e) => e.isRight()).toList(), [true, false, true]);
+    });
+
+    test('si la conversión lanza, sale un Left', () async {
+      final events = await handler
+          .toResultStream<int, String>(
+            Stream.value(1),
+            (_) => throw Exception('no se pudo convertir'),
+          )
+          .toList();
+
+      expect(events, hasLength(1));
+      expect(events.first.isLeft(), isTrue);
     });
   });
 }
