@@ -93,6 +93,12 @@ class _OrdersDashboardPageState extends State<OrdersDashboardPage>
     }
   }
 
+  void _retry() {
+    if (_selectedBranchId != null) {
+      context.read<ManagerOrdersCubit>().startWatching(_selectedBranchId!);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
@@ -185,53 +191,54 @@ class _OrdersDashboardPageState extends State<OrdersDashboardPage>
         const SizedBox(height: 8),
 
         Expanded(
-          child: BlocBuilder<ManagerOrdersCubit, ManagerOrdersState>(
+          child: BlocConsumer<ManagerOrdersCubit, ManagerOrdersState>(
+            // Con la lista cargada, un error solo se avisa: no tapa los pedidos.
+            listenWhen: (previous, current) =>
+                current.status == ManagerOrdersStatus.ready &&
+                current.errorMessage != null &&
+                current.errorMessage != previous.errorMessage,
+            listener: (context, state) {
+              ScaffoldMessenger.of(context)
+                ..hideCurrentSnackBar()
+                ..showSnackBar(SnackBar(content: Text(state.errorMessage!)));
+            },
             builder: (context, state) {
-              return state.when(
-                initial: () => _NoBranchSelected(isAdmin: isGlobalAdmin),
-                loading: () => Center(
+              final cubit = context.read<ManagerOrdersCubit>();
+              final busy = state.processingOrderId != null;
+
+              return switch (state.status) {
+                ManagerOrdersStatus.initial => _NoBranchSelected(
+                  isAdmin: isGlobalAdmin,
+                ),
+                ManagerOrdersStatus.loading => Center(
                   child: CircularProgressIndicator(color: colorScheme.primary),
                 ),
-                error: (msg) => _ErrorView(
-                  message: msg,
-                  onRetry: () {
-                    if (_selectedBranchId != null) {
-                      context.read<ManagerOrdersCubit>().startWatching(
-                        _selectedBranchId!,
-                      );
-                    }
-                  },
+                ManagerOrdersStatus.failure => _ErrorView(
+                  message:
+                      state.errorMessage ?? 'Ha ocurrido un error inesperado.',
+                  onRetry: _retry,
                 ),
-                loaded: (orders) => _TabViews(
+                ManagerOrdersStatus.ready => _TabViews(
                   tabController: _tabController,
                   tabs: _tabs,
-                  orders: orders,
-                  activeOrderId: null,
-                  onConfirm: (id) =>
-                      context.read<ManagerOrdersCubit>().confirmOrder(id),
-                  onAssignDriver: _openAssignDriver,
-                  onCancel: (id) async {
-                    final choice = await showCancelOrderDialog(context);
-                    if (choice == null || !context.mounted) return;
-                    context.read<ManagerOrdersCubit>().cancelOrder(
-                      orderId: id,
-                      reason: choice.reason,
-                      note: choice.note,
-                    );
-                  },
+                  orders: state.orders,
+                  activeOrderId: state.processingOrderId,
+                  onConfirm: busy ? (_) {} : cubit.confirmOrder,
+                  onAssignDriver: busy ? (_) {} : _openAssignDriver,
+                  onCancel: busy
+                      ? (_) {}
+                      : (id) async {
+                          final choice = await showCancelOrderDialog(context);
+                          if (choice == null || !context.mounted) return;
+                          cubit.cancelOrder(
+                            orderId: id,
+                            reason: choice.reason,
+                            note: choice.note,
+                          );
+                        },
                   onRefresh: handleRefresh,
                 ),
-                performingAction: (orders, orderId) => _TabViews(
-                  tabController: _tabController,
-                  tabs: _tabs,
-                  orders: orders,
-                  activeOrderId: orderId,
-                  onConfirm: (_) {},
-                  onAssignDriver: (_) {},
-                  onCancel: (_) {},
-                  onRefresh: handleRefresh,
-                ),
-              );
+              };
             },
           ),
         ),

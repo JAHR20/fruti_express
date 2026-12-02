@@ -1,119 +1,138 @@
 import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:fpdart/fpdart.dart' hide Order;
 import 'package:fruti_express_jahr_admin/core/errors/failures.dart';
 import 'package:fruti_express_jahr_admin/core/utils/failure_translator.dart';
 import 'package:fruti_express_jahr_admin/features/orders/domain/entities/order.dart';
 import 'package:fruti_express_jahr_admin/features/orders/domain/enums/cancellation_reason.dart';
-import 'package:fruti_express_jahr_admin/features/orders/domain/repositories/order_repository.dart';
+import 'package:fruti_express_jahr_admin/features/orders/domain/use_cases/assign_driver_and_prepare_use_case.dart';
+import 'package:fruti_express_jahr_admin/features/orders/domain/use_cases/cancel_cash_order_use_case.dart';
+import 'package:fruti_express_jahr_admin/features/orders/domain/use_cases/confirm_cash_order_use_case.dart';
+import 'package:fruti_express_jahr_admin/features/orders/domain/use_cases/watch_branch_orders_use_case.dart';
 import 'manager_orders_state.dart';
 
 class ManagerOrdersCubit extends Cubit<ManagerOrdersState> {
-  final OrderRepository _repository;
-  StreamSubscription<Either<Failure, List<Order>>>? _subscription;
+  final WatchBranchOrdersUseCase _watchBranchOrders;
+  final ConfirmCashOrderUseCase _confirmCashOrder;
+  final CancelCashOrderUseCase _cancelCashOrder;
+  final AssignDriverAndPrepareUseCase _assignDriverAndPrepare;
 
-  ManagerOrdersCubit({required OrderRepository repository})
-    : _repository = repository,
-      super(const ManagerOrdersState.initial());
+  StreamSubscription<Either<Failure, List<Order>>>? _subscription;
+  String? _branchId;
+
+  ManagerOrdersCubit({
+    required WatchBranchOrdersUseCase watchBranchOrdersUseCase,
+    required ConfirmCashOrderUseCase confirmCashOrderUseCase,
+    required CancelCashOrderUseCase cancelCashOrderUseCase,
+    required AssignDriverAndPrepareUseCase assignDriverAndPrepareUseCase,
+  }) : _watchBranchOrders = watchBranchOrdersUseCase,
+       _confirmCashOrder = confirmCashOrderUseCase,
+       _cancelCashOrder = cancelCashOrderUseCase,
+       _assignDriverAndPrepare = assignDriverAndPrepareUseCase,
+       super(const ManagerOrdersState());
 
   void startWatching(String branchId) {
-    emit(const ManagerOrdersState.loading());
+    // Mismo local y ya con datos: se vuelve a suscribir sin vaciar la lista.
+    final keepsData =
+        _branchId == branchId && state.status == ManagerOrdersStatus.ready;
+    _branchId = branchId;
 
     _subscription?.cancel();
 
-    _subscription = _repository
-        .watchByBranch(branchId)
-        .listen(
-          (either) => either.fold(
-            (failure) {
-              // Usamos el traductor
-              emit(ManagerOrdersState.error(translateFailure(failure)));
-            },
-            (orders) {
-              emit(ManagerOrdersState.loaded(orders));
-            },
-          ),
-        );
+    emit(
+      keepsData
+          ? state.copyWith(errorMessage: null)
+          : const ManagerOrdersState(status: ManagerOrdersStatus.loading),
+    );
+
+    _subscription = _watchBranchOrders.execute(branchId).listen(_onEvent);
   }
 
   void stopWatching() {
     _subscription?.cancel();
     _subscription = null;
+    _branchId = null;
   }
 
-  Future<void> confirmOrder(String orderId) async {
-    final currentOrdersList = _currentOrders();
-    if (currentOrdersList == null) return;
+  void _onEvent(Either<Failure, List<Order>> event) {
+    if (isClosed) return;
 
-    emit(
-      ManagerOrdersState.performingAction(
-        orders: currentOrdersList,
-        orderId: orderId,
+    event.fold(
+      (failure) {
+        final message = translateFailure(failure);
+        if (state.status == ManagerOrdersStatus.ready) {
+          // Ya hay datos: se conserva la lista y solo se avisa.
+          emit(state.copyWith(errorMessage: message));
+        } else {
+          emit(
+            state.copyWith(
+              status: ManagerOrdersStatus.failure,
+              errorMessage: message,
+            ),
+          );
+        }
+      },
+      (orders) => emit(
+        state.copyWith(
+          status: ManagerOrdersStatus.ready,
+          orders: orders,
+          errorMessage: null,
+        ),
       ),
     );
-
-    final result = await _repository.confirmCashOrder(orderId: orderId).run();
-
-    result.fold(
-      (failure) => emit(ManagerOrdersState.error(translateFailure(failure))),
-      (_) => emit(ManagerOrdersState.loaded(currentOrdersList)),
-    );
   }
+
+  Future<void> confirmOrder(String orderId) => _runAction(
+    orderId,
+    () => _confirmCashOrder.execute(orderId: orderId).run(),
+  );
 
   Future<void> assignDriverAndPrepare({
     required String orderId,
     required String driverId,
-  }) async {
-    final currentOrdersList = _currentOrders();
-    if (currentOrdersList == null) return;
-
-    emit(
-      ManagerOrdersState.performingAction(
-        orders: currentOrdersList,
-        orderId: orderId,
-      ),
-    );
-
-    final result = await _repository
-        .assignDriverAndPrepare(orderId: orderId, driverId: driverId)
-        .run();
-
-    result.fold(
-      (failure) => emit(ManagerOrdersState.error(translateFailure(failure))),
-      (_) => emit(ManagerOrdersState.loaded(currentOrdersList)),
-    );
-  }
+  }) => _runAction(
+    orderId,
+    () => _assignDriverAndPrepare
+        .execute(orderId: orderId, driverId: driverId)
+        .run(),
+  );
 
   Future<void> cancelOrder({
     required String orderId,
     required CancellationReason reason,
     String? note,
-  }) async {
-    final currentOrdersList = _currentOrders();
-    if (currentOrdersList == null) return;
+  }) => _runAction(
+    orderId,
+    () => _cancelCashOrder
+        .execute(orderId: orderId, reason: reason, note: note)
+        .run(),
+  );
 
-    emit(
-      ManagerOrdersState.performingAction(
-        orders: currentOrdersList,
-        orderId: orderId,
-      ),
-    );
+  /// Ejecuta una acción sobre un pedido. Nunca quita la lista de pantalla:
+  /// si falla, solo deja el mensaje. Los cambios reales llegan por el stream.
+  Future<void> _runAction(
+    String orderId,
+    Future<Either<Failure, Unit>> Function() action,
+  ) async {
+    if (state.status != ManagerOrdersStatus.ready ||
+        state.processingOrderId != null) {
+      return;
+    }
 
-    final result = await _repository
-        .cancelCashOrder(orderId: orderId, reason: reason, note: note)
-        .run();
+    emit(state.copyWith(processingOrderId: orderId, errorMessage: null));
+
+    final result = await action();
+    if (isClosed) return;
 
     result.fold(
-      (failure) => emit(ManagerOrdersState.error(translateFailure(failure))),
-      (_) => emit(ManagerOrdersState.loaded(currentOrdersList)),
-    );
-  }
-
-  List<Order>? _currentOrders() {
-    return state.maybeWhen(
-      loaded: (orders) => orders,
-      performingAction: (orders, _) => orders,
-      orElse: () => null,
+      (failure) => emit(
+        state.copyWith(
+          processingOrderId: null,
+          errorMessage: translateFailure(failure),
+        ),
+      ),
+      (_) => emit(state.copyWith(processingOrderId: null)),
     );
   }
 

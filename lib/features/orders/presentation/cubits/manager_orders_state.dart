@@ -3,14 +3,30 @@ import 'package:fruti_express_jahr_admin/features/orders/domain/entities/order.d
 
 part 'manager_orders_state.freezed.dart';
 
+enum ManagerOrdersStatus {
+  /// Todavía no se ha elegido sucursal.
+  initial,
+
+  /// Esperando los primeros datos.
+  loading,
+
+  /// Hay datos (la lista puede estar vacía).
+  ready,
+
+  /// Falló antes de tener datos.
+  failure,
+}
+
 @freezed
 abstract class ManagerOrdersState with _$ManagerOrdersState {
-  const factory ManagerOrdersState.initial() = _Initial;
-  const factory ManagerOrdersState.loading() = _Loading; 
-  const factory ManagerOrdersState.loaded(List<Order> orders) = _Loaded; 
-  const factory ManagerOrdersState.error(String message) = _Error;
-  const factory ManagerOrdersState.performingAction({ 
-    required List<Order> orders,
-    required String orderId,
-  }) = _PerformingAction;
+  const factory ManagerOrdersState({
+    @Default(ManagerOrdersStatus.initial) ManagerOrdersStatus status,
+    @Default([]) List<Order> orders,
+
+    /// Pedido sobre el que hay una acción en curso.
+    String? processingOrderId,
+
+    /// Último error. Con la lista cargada se muestra como aviso.
+    String? errorMessage,
+  }) = _ManagerOrdersState;
 }
