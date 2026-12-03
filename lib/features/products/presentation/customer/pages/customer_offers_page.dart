@@ -1,5 +1,5 @@
 // lib/features/products/presentation/customer/pages/customer_offers_page.dart
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:fruti_express_jahr_admin/core/widgets/animated_empty_state.dart';

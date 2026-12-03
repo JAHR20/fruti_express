@@ -1,5 +1,5 @@
 // test/features/banners/presentation/widgets/promo_banner_renderer_test.dart
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fruti_express_jahr_admin/features/banners/domain/entities/banner_background_config.dart';
 import 'package:fruti_express_jahr_admin/features/banners/domain/entities/banner_button_config.dart';

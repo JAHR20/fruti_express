@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:fruti_express_jahr_admin/features/categories/domain/entities/category.dart'; // Asegúrate de que la entidad Category ya esté en inglés
 
 class CategoryCard extends StatelessWidget { 

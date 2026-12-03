@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:fruti_express_jahr_admin/features/auth/presentation/router/auth_routes.dart';
 import 'package:go_router/go_router.dart';
 import 'package:fruti_express_jahr_admin/features/auth/presentation/widgets/primary_auth_button.dart';

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:fruti_express_jahr_admin/core/types/coordinates.dart';
 import 'package:fruti_express_jahr_admin/core/widgets/map_selector_page.dart'; // mapa_selector_page -> map_selector_page
 import 'package:latlong2/latlong.dart';

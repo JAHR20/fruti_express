@@ -1,5 +1,4 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:fpdart/fpdart.dart' hide Order;
 import 'package:fruti_express_jahr_admin/core/errors/failure_code.dart';
 import 'package:fruti_express_jahr_admin/features/orders/data/datasources/order_remote_datasource.dart';
 import 'package:fruti_express_jahr_admin/features/orders/data/models/order_model.dart';

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:fruti_express_jahr_admin/core/di/injection_container.dart';
 import 'package:fruti_express_jahr_admin/features/banners/domain/entities/promo_banner.dart';
 import 'package:fruti_express_jahr_admin/features/banners/domain/enums/banner_format.dart';
