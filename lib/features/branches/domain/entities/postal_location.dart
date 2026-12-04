@@ -3,7 +3,7 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 part 'postal_location.freezed.dart';
 
 @freezed
-sealed class PostalLocation with _$PostalLocation {
+abstract class PostalLocation with _$PostalLocation {
   const factory PostalLocation({
     required String postalCode,
     required String state,

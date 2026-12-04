@@ -51,7 +51,6 @@ class CartCubit extends Cubit<CartState> {
       final items = await _getCartUseCase.execute();
       emit(state.copyWith(isLoading: false, items: items, errorMessage: null));
 
-      // 🛑 Solo calculamos si ya tenemos sucursal Y coordenadas listas
       if (items.isNotEmpty &&
           state.branchId != null &&
           state.selectedAddress?.latitude != null &&

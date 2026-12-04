@@ -3,7 +3,7 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 part 'branch.freezed.dart';
 
 @freezed
-sealed class Branch with _$Branch {
+abstract class Branch with _$Branch {
   const factory Branch({
     required String id,
     required String name, 
