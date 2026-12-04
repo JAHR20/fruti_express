@@ -116,7 +116,10 @@ return $default(_that);case _:
 final _that = this;
 switch (_that) {
 case _PostalLocation():
-return $default(_that);}
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
 }
 /// A variant of `map` that fallback to returning `null`.
 ///
@@ -175,7 +178,10 @@ return $default(_that.postalCode,_that.state,_that.municipality,_that.availableP
 @optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String postalCode,  String state,  String municipality,  List<String> availablePostalCodes,  Map<String, List<String>> neighborhoodsByPostalCode)  $default,) {final _that = this;
 switch (_that) {
 case _PostalLocation():
-return $default(_that.postalCode,_that.state,_that.municipality,_that.availablePostalCodes,_that.neighborhoodsByPostalCode);}
+return $default(_that.postalCode,_that.state,_that.municipality,_that.availablePostalCodes,_that.neighborhoodsByPostalCode);case _:
+  throw StateError('Unexpected subclass');
+
+}
 }
 /// A variant of `when` that fallback to returning `null`
 ///

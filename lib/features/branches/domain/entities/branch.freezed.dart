@@ -124,7 +124,10 @@ return $default(_that);case _:
 final _that = this;
 switch (_that) {
 case _Branch():
-return $default(_that);}
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
 }
 /// A variant of `map` that fallback to returning `null`.
 ///
@@ -183,7 +186,10 @@ return $default(_that.id,_that.name,_that.street,_that.exteriorNumber,_that.post
 @optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String name,  String street,  String exteriorNumber,  String postalCode,  String neighborhood,  String municipality,  String state,  double? latitude,  double? longitude,  bool active,  DateTime creationDate,  DateTime? updateDate)  $default,) {final _that = this;
 switch (_that) {
 case _Branch():
-return $default(_that.id,_that.name,_that.street,_that.exteriorNumber,_that.postalCode,_that.neighborhood,_that.municipality,_that.state,_that.latitude,_that.longitude,_that.active,_that.creationDate,_that.updateDate);}
+return $default(_that.id,_that.name,_that.street,_that.exteriorNumber,_that.postalCode,_that.neighborhood,_that.municipality,_that.state,_that.latitude,_that.longitude,_that.active,_that.creationDate,_that.updateDate);case _:
+  throw StateError('Unexpected subclass');
+
+}
 }
 /// A variant of `when` that fallback to returning `null`
 ///

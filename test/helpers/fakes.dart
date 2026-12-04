@@ -1,5 +1,6 @@
 import 'package:fruti_express_jahr_admin/core/enums/delivery_method.dart';
 import 'package:fruti_express_jahr_admin/core/enums/payment_method_type.dart';
+import 'package:fruti_express_jahr_admin/features/cart/domain/entities/cart_item.dart';
 import 'package:fruti_express_jahr_admin/features/orders/domain/entities/order.dart';
 import 'package:fruti_express_jahr_admin/features/orders/domain/enums/order_status.dart';
 import 'package:fruti_express_jahr_admin/features/orders/domain/use_cases/create_order_params.dart';
@@ -33,22 +34,39 @@ CreateOrderItemParams buildItem({
   measurementUnit: MeasurementUnit.piece,
 );
 
-CreateOrderParams buildCreateOrderParams({List<CreateOrderItemParams>? items}) =>
-    CreateOrderParams(
-      customerId: 'c1',
-      branchId: 'b1',
-      customerNameSnapshot: 'Ana',
-      customerPhoneSnapshot: '5550000000',
-      addressSnapshot: 'RECOGER EN SUCURSAL: Centro',
-      subtotal: 5000,
-      deliveryMethod: DeliveryMethod.pickUp,
-      paymentMethod: PaymentMethodType.cashOnDelivery,
-      customerLatitude: null,
-      customerLongitude: null,
-      addressId: null,
-      shippingCost: 0,
-      appliedDiscounts: 0,
-      total: 5000,
-      couponId: null,
-      items: items ?? [buildItem()],
-    );
+CreateOrderParams buildCreateOrderParams({
+  List<CreateOrderItemParams>? items,
+}) => CreateOrderParams(
+  customerId: 'c1',
+  branchId: 'b1',
+  customerNameSnapshot: 'Ana',
+  customerPhoneSnapshot: '5550000000',
+  addressSnapshot: 'RECOGER EN SUCURSAL: Centro',
+  subtotal: 5000,
+  deliveryMethod: DeliveryMethod.pickUp,
+  paymentMethod: PaymentMethodType.cashOnDelivery,
+  customerLatitude: null,
+  customerLongitude: null,
+  addressId: null,
+  shippingCost: 0,
+  appliedDiscounts: 0,
+  total: 5000,
+  couponId: null,
+  items: items ?? [buildItem()],
+);
+
+CartItem buildCartItem({
+  String productId = 'p1',
+  String name = 'Manzana',
+  int unitPrice = 2500,
+  int quantity = 2,
+  MeasurementUnit measurementUnit = MeasurementUnit.piece,
+  String branchId = 'b1',
+}) => CartItem(
+  productId: productId,
+  name: name,
+  unitPrice: unitPrice,
+  quantity: quantity,
+  measurementUnit: measurementUnit,
+  branchId: branchId,
+);
