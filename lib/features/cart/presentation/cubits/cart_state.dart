@@ -17,7 +17,7 @@ abstract class CartState with _$CartState {
     Address? selectedAddress, 
     String? branchId, 
     @Default(false) bool isLoading,
-    @Default(false) isCalculating,
+    @Default(false) bool isCalculating,
     String? processingProductId, 
     String? errorMessage,
     String? operationError,

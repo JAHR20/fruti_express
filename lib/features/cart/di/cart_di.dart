@@ -7,14 +7,9 @@ import 'package:fruti_express_jahr_admin/features/cart/domain/use_cases/get_cart
 import 'package:fruti_express_jahr_admin/features/cart/domain/use_cases/save_cart_use_case.dart';
 import 'package:fruti_express_jahr_admin/features/cart/presentation/cubits/cart_cubit.dart';
 import 'package:get_it/get_it.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
-void initCart(GetIt sl) async {
+void initCart(GetIt sl) {
 
-  final sharedPreferences = await SharedPreferences.getInstance();
-
-  // REGSITRO DE SHARED PREFERENCES
-  sl.registerLazySingleton<SharedPreferences>(() => sharedPreferences);
 
   // --- CASOS DE USO ---
   sl.registerLazySingleton(() => SaveCartUseCase(sl()));

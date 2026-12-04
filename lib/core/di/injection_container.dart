@@ -22,12 +22,16 @@ import 'package:fruti_express_jahr_admin/features/products/di/products_di.dart';
 import 'package:fruti_express_jahr_admin/features/branches/di/branches_di.dart';
 import 'package:fruti_express_jahr_admin/features/users/di/users_di.dart';
 import 'package:get_it/get_it.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 final sl = GetIt.instance;
 
 Future<void> init({SupabaseClient? supabaseClient}) async {
-  
+
+  final prefs = await SharedPreferences.getInstance();
+  sl.registerLazySingleton<SharedPreferences>(() => prefs);
+
   final client = supabaseClient ?? Supabase.instance.client;
   sl.registerLazySingleton(() => client);
 
