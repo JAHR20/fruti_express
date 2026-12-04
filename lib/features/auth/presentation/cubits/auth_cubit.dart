@@ -30,11 +30,16 @@ class AuthCubit extends Cubit<AuthState> {
        _checkAuthStatusUseCase = checkAuthStatusUseCase,
        _signInWithGoogleUseCase = signInWithGoogleUseCase,
        super(const AuthState.initial()) {
-    _authSubscription = authStateChangesUseCase().listen((user) {
-      if (user != null) {
-        emit(AuthState.authenticated(user));
-      }
-    });
+        _authSubscription = authStateChangesUseCase().listen(
+      (user) {
+        if (user != null) {
+          emit(AuthState.authenticated(user));
+        }
+      },
+      // Si falla la lectura del perfil (por ejemplo, sin red al renovar el
+      // token), la sesión actual sigue siendo válida: no se rompe la app.
+      onError: (Object error, StackTrace stackTrace) {},
+    );
   }
 
   Future<void> checkStatus() async {
