@@ -634,4 +634,23 @@ void main() {
       expect(cubit.state.items.single.quantity, 3);
     });
   });
+
+  test('reset deja el carrito como nuevo y borra lo guardado', () async {
+    cubit.seed(
+      CartState(
+        items: [item('p1')],
+        branchId: 'b1',
+        selectedAddress: MockAddress(),
+        appliedCoupon: MockCoupon(),
+        discountAmount: 300,
+        deliveryMethod: DeliveryMethod.homeDelivery,
+        paymentMethod: PaymentMethodType.mercadoPago,
+      ),
+    );
+
+    await cubit.reset();
+
+    expect(cubit.state, const CartState());
+    verify(() => clearCart.execute()).called(1);
+  });
 }
