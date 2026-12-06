@@ -347,4 +347,14 @@ class CartCubit extends Cubit<CartState> {
   void setPaymentMethod(PaymentMethodType method) {
     emit(state.copyWith(paymentMethod: method));
   }
+
+  /// Deja el carrito como nuevo: sin productos, sucursal, dirección ni cupón.
+  /// Se usa al quedar sin sesión, para que otra persona no herede nada.
+  Future<void> reset() async {
+    try {
+      await _clearCartUseCase.execute();
+    } finally {
+      emit(const CartState());
+    }
+  }
 }
