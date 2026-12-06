@@ -1,6 +1,8 @@
 import 'package:fruti_express_jahr_admin/core/enums/delivery_method.dart';
 import 'package:fruti_express_jahr_admin/core/enums/payment_method_type.dart';
 import 'package:fruti_express_jahr_admin/features/cart/domain/entities/cart_item.dart';
+import 'package:fruti_express_jahr_admin/features/coupons/domain/entities/coupon.dart';
+import 'package:fruti_express_jahr_admin/features/coupons/domain/enums/discount_type.dart';
 import 'package:fruti_express_jahr_admin/features/orders/domain/entities/order.dart';
 import 'package:fruti_express_jahr_admin/features/orders/domain/enums/order_status.dart';
 import 'package:fruti_express_jahr_admin/features/orders/domain/use_cases/create_order_params.dart';
@@ -69,4 +71,32 @@ CartItem buildCartItem({
   quantity: quantity,
   measurementUnit: measurementUnit,
   branchId: branchId,
+);
+
+
+
+Coupon buildCoupon({
+  String id = 'c1',
+  String code = 'PROMO10',
+  int discountValue = 10,
+  int minPurchaseAmount = 0,
+  DateTime? validFrom,
+  DateTime? validUntil,
+  int? usageLimit,
+  int usedCount = 0,
+  bool isActive = true,
+}) => Coupon(
+  id: id,
+  code: code,
+  // No importa el tipo para estas pruebas: se toma el primero del enum.
+  discountType: DiscountType.values.first,
+  discountValue: discountValue,
+  minPurchaseAmount: minPurchaseAmount,
+  validFrom: validFrom ?? DateTime.now().subtract(const Duration(days: 1)),
+  validUntil: validUntil,
+  usageLimit: usageLimit,
+  usedCount: usedCount,
+  isActive: isActive,
+  createdAt: DateTime(2026, 1, 1),
+  updatedAt: DateTime(2026, 1, 1),
 );

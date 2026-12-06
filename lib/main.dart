@@ -1,3 +1,4 @@
+import 'package:fruti_express_jahr_admin/features/auth/presentation/cubits/auth_state.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
@@ -10,7 +11,7 @@ import 'package:fruti_express_jahr_admin/features/addresses/presentation/cubits/
 import 'package:fruti_express_jahr_admin/features/cart/presentation/cubits/cart_cubit.dart';
 import 'package:fruti_express_jahr_admin/features/products/presentation/customer/cubits/customer_products_cubit.dart';
 import 'package:mercadopago_sdk_flutter/mercadopago_sdk_flutter.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' hide AuthState;
 
 void main() async {
   await dotenv.load(fileName: ".env");
@@ -48,16 +49,21 @@ class MyApp extends StatelessWidget {
           lazy: false,
         ),
         BlocProvider(create: (_) => di.sl<AddressCubit>()),
-
         BlocProvider(create: (_) => di.sl<CustomerProductsCubit>()),
       ],
-      child: MaterialApp.router(
-        debugShowCheckedModeBanner: false,
-        title: 'FrutiExpress Admin',
-        routerConfig: AppRouter.router,
-        theme: AppTheme.light,
-        darkTheme: AppTheme.dark,
-        themeMode: ThemeMode.light,
+      child: BlocListener<AuthCubit, AuthState>(
+        listenWhen: (previous, current) => current is AuthUnauthenticated,
+        listener: (context, state) {
+          context.read<CartCubit>().reset();
+        },
+        child: MaterialApp.router(
+          debugShowCheckedModeBanner: false,
+          title: 'FrutiExpress Admin',
+          routerConfig: AppRouter.router,
+          theme: AppTheme.light,
+          darkTheme: AppTheme.dark,
+          themeMode: ThemeMode.light,
+        ),
       ),
     );
   }
