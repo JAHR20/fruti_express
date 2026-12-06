@@ -351,10 +351,7 @@ class CartCubit extends Cubit<CartState> {
   /// Deja el carrito como nuevo: sin productos, sucursal, dirección ni cupón.
   /// Se usa al quedar sin sesión, para que otra persona no herede nada.
   Future<void> reset() async {
-    try {
-      await _clearCartUseCase.execute();
-    } finally {
-      emit(const CartState());
-    }
+    await _clearCartUseCase.execute();
+    emit(const CartState());
   }
 }
