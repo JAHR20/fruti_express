@@ -68,7 +68,7 @@ class AddressCubit extends Cubit<AddressState> {
       state.copyWith(
         operationError: null,
         operationSuccessful: false,
-        processingAddressId: 'new', 
+        processingAddressId: 'new',
       ),
     );
 
@@ -177,10 +177,7 @@ class AddressCubit extends Cubit<AddressState> {
     );
   }
 
-  Future<void> setAsMainAddress(
-    String userId,
-    String addressId,
-  ) async {
+  Future<void> setAsMainAddress(String userId, String addressId) async {
     emit(
       state.copyWith(
         processingMainAddressId: addressId,
@@ -189,10 +186,9 @@ class AddressCubit extends Cubit<AddressState> {
       ),
     );
 
-    final result = await _setMainAddressUseCase.execute(
-      userId: userId,
-      addressId: addressId,
-    ).run();
+    final result = await _setMainAddressUseCase
+        .execute(userId: userId, addressId: addressId)
+        .run();
 
     result.fold(
       (failure) {
@@ -221,7 +217,9 @@ class AddressCubit extends Cubit<AddressState> {
     );
   }
 
-  void clearOperationResult() { 
+  void clearOperationResult() {
     emit(state.copyWith(operationError: null, operationSuccessful: false));
   }
+
+  void reset() => emit(const AddressState());
 }
