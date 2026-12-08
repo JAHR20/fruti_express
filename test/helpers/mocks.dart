@@ -1,5 +1,9 @@
 import 'package:fruti_express_jahr_admin/features/addresses/data/datasources/address_remote_datasource.dart';
 import 'package:fruti_express_jahr_admin/features/addresses/domain/repositories/address_repository.dart';
+import 'package:fruti_express_jahr_admin/features/shipping/data/datasources/shipping_remote_datasource.dart';
+import 'package:fruti_express_jahr_admin/features/shipping/domain/repositories/shipping_repository.dart';
+import 'package:fruti_express_jahr_admin/features/users/domain/entities/app_user.dart';
+import 'package:fruti_express_jahr_admin/features/users/domain/enums/user_role.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -11,6 +15,9 @@ class MockAddressRepository extends Mock implements AddressRepository {}
 
 class MockAddressRemoteDataSource extends Mock
     implements AddressRemoteDataSource {}
+
+class MockShippingRemoteDataSource extends Mock
+    implements ShippingRemoteDataSource {}
 
 SupabaseClient buildMockSupabaseClient() {
   final client = MockSupabaseClient();
@@ -24,4 +31,14 @@ SupabaseClient buildMockSupabaseClient() {
   ).thenAnswer((_) => const Stream<AuthState>.empty());
 
   return client;
+}
+
+class MockShippingRepository extends Mock implements ShippingRepository {}
+
+class _MockUserWithRole extends Mock implements AppUser {}
+
+AppUser buildUserWithRole(UserRole role) {
+  final user = _MockUserWithRole();
+  when(() => user.role).thenReturn(role);
+  return user;
 }
