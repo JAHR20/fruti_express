@@ -55,6 +55,7 @@ class MyApp extends StatelessWidget {
         listenWhen: (previous, current) => current is AuthUnauthenticated,
         listener: (context, state) {
           context.read<CartCubit>().reset();
+          context.read<AddressCubit>().reset();
         },
         child: MaterialApp.router(
           debugShowCheckedModeBanner: false,
