@@ -64,6 +64,7 @@ class CustomerCoordinatorCubit extends Cubit<CustomerCoordinatorState> {
       if (addressState.userId == null) {
         _autoSelectionMade = false;
         _validationId++;
+        emit(const CustomerCoordinatorState.idle());
         return;
       }
       _attemptAutoSelection();
@@ -111,8 +112,13 @@ class CustomerCoordinatorCubit extends Cubit<CustomerCoordinatorState> {
     }
 
     final userId = _addressCubit.state.userId;
+    final validationId = _validationId;
     final savedId = await _getSelectedAddressUseCase();
-    if (isClosed || _addressCubit.state.userId != userId) return;
+    if (isClosed ||
+        _addressCubit.state.userId != userId ||
+        _validationId != validationId) {
+      return;
+    }
 
     Address defaultAddress;
 
@@ -168,7 +174,7 @@ class CustomerCoordinatorCubit extends Cubit<CustomerCoordinatorState> {
 
   void confirmPickup(Branch branch) {
     _validationId++;
-    
+
     _cartCubit.setDeliveryMethod(DeliveryMethod.pickUp);
 
     _cartCubit.clearDeliveryAddress();
@@ -250,7 +256,6 @@ class CustomerCoordinatorCubit extends Cubit<CustomerCoordinatorState> {
 
       emit(CustomerCoordinatorState.changeSuccessful(branch, isAutomatic));
     } else {
-      // Ninguna sucursal tiene cobertura para esa dirección.
       emit(CustomerCoordinatorState.outOfCoverage(address));
     }
 
