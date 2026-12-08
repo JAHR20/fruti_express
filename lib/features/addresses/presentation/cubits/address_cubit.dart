@@ -40,6 +40,7 @@ class AddressCubit extends Cubit<AddressState> {
     );
 
     final result = await _getAddressesUseCase.execute(userId).run();
+    if (state.userId != userId) return;
 
     result.fold(
       (failure) {
@@ -64,6 +65,7 @@ class AddressCubit extends Cubit<AddressState> {
   }
 
   Future<void> createAddress(Address newAddress) async {
+    final sessionUserId = state.userId;
     emit(
       state.copyWith(
         operationError: null,
@@ -73,6 +75,7 @@ class AddressCubit extends Cubit<AddressState> {
     );
 
     final result = await _createAddressUseCase.execute(newAddress).run();
+    if (state.userId != sessionUserId) return;
 
     result.fold(
       (failure) {
@@ -100,6 +103,7 @@ class AddressCubit extends Cubit<AddressState> {
   }
 
   Future<void> updateAddress(Address address) async {
+    final sessionUserId = state.userId;
     emit(
       state.copyWith(
         processingAddressId: address.id,
@@ -109,6 +113,7 @@ class AddressCubit extends Cubit<AddressState> {
     );
 
     final result = await _updateAddressUseCase.execute(address).run();
+    if (state.userId != sessionUserId) return;
 
     result.fold(
       (failure) {
@@ -140,6 +145,7 @@ class AddressCubit extends Cubit<AddressState> {
   }
 
   Future<void> deleteAddress(String id) async {
+    final sessionUserId = state.userId;
     emit(
       state.copyWith(
         processingAddressId: id,
@@ -149,6 +155,7 @@ class AddressCubit extends Cubit<AddressState> {
     );
 
     final result = await _deleteAddressUseCase.execute(id).run();
+    if (state.userId != sessionUserId) return;
 
     result.fold(
       (failure) {
@@ -178,6 +185,7 @@ class AddressCubit extends Cubit<AddressState> {
   }
 
   Future<void> setAsMainAddress(String userId, String addressId) async {
+    final sessionUserId = state.userId;
     emit(
       state.copyWith(
         processingMainAddressId: addressId,
@@ -189,6 +197,8 @@ class AddressCubit extends Cubit<AddressState> {
     final result = await _setMainAddressUseCase
         .execute(userId: userId, addressId: addressId)
         .run();
+
+    if (state.userId != sessionUserId) return;
 
     result.fold(
       (failure) {
