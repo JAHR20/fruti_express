@@ -41,8 +41,7 @@ void main() {
       deleteAndMergeRateUseCase: const DeleteAndMergeShippingRateUseCase(),
       editRateUseCase: const EditShippingRateUseCase(),
     );
-    when(() => repository.getConfig('b1'))
-        .thenReturn(TaskEither.right(config));
+    when(() => repository.getConfig('b1')).thenReturn(TaskEither.right(config));
     when(() => repository.getRates('b1')).thenReturn(TaskEither.right(rates));
     when(
       () => repository.saveRates(
@@ -90,8 +89,9 @@ void main() {
   });
 
   test('saveConfig guarda y avisa', () async {
-    when(() => repository.saveConfig(config))
-        .thenReturn(TaskEither.right(unit));
+    when(
+      () => repository.saveConfig(config),
+    ).thenReturn(TaskEither.right(unit));
 
     await cubit.saveConfig(currentUser: admin, config: config);
 
@@ -189,5 +189,16 @@ void main() {
     );
 
     expect(savedRates().first.cost, 2500);
+  });
+
+  test('saveConfig recarga las tarifas', () async {
+    when(
+      () => repository.saveConfig(config),
+    ).thenReturn(TaskEither.right(unit));
+
+    await cubit.saveConfig(currentUser: admin, config: config);
+
+    expect(cubit.state.rates, rates);
+    verify(() => repository.getRates('b1')).called(1);
   });
 }

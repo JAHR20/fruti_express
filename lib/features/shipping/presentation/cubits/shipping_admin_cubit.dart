@@ -93,22 +93,23 @@ class ShippingAdminCubit extends Cubit<ShippingAdminState> {
         .execute(currentUser: currentUser, config: config)
         .run();
 
-    result.fold(
-      (failure) {
-        emit(
-          state.copyWith(isLoading: false, error: translateFailure(failure)),
-        );
-      },
-      (_) => emit(
-        state.copyWith(
-          isLoading: false,
-          config: config,
-          successMessage: 'Configuración guardada correctamente.',
-        ),
-      ),
+    if (result.isLeft()) {
+      final message = result.match(
+        (failure) => translateFailure(failure),
+        (_) => '',
+      );
+      emit(state.copyWith(isLoading: false, error: message));
+      return;
+    }
+
+    await loadData(config.branchId);
+
+    if (state.error != null) return;
+
+    emit(
+      state.copyWith(successMessage: 'Configuración guardada correctamente.'),
     );
   }
-
 
   Future<void> saveRates({
     required AppUser currentUser,
