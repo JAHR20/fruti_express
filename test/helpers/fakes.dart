@@ -8,6 +8,7 @@ import 'package:fruti_express_jahr_admin/features/orders/domain/entities/order.d
 import 'package:fruti_express_jahr_admin/features/orders/domain/enums/order_status.dart';
 import 'package:fruti_express_jahr_admin/features/orders/domain/use_cases/create_order_params.dart';
 import 'package:fruti_express_jahr_admin/features/products/domain/enums/measurement_unit.dart';
+import 'package:fruti_express_jahr_admin/features/shipping/domain/entities/shipping_rate.dart';
 
 Order buildOrder({String id = 'o1', int total = 5000}) => Order(
   id: id,
@@ -113,4 +114,21 @@ Address buildAddress({String id = 'a1'}) => Address(
   createdAt: DateTime(2026),
   latitude: 25.68,
   longitude: -100.31,
+);
+
+ShippingRate buildShippingRate({
+  String id = 'r1',
+  double minDistanceKm = 0,
+  double maxDistanceKm = 3,
+  int cost = 2000,
+  bool isActive = true,
+}) => ShippingRate(
+  id: id,
+  branchId: 'b1',
+  name: 'Zona $id',
+  minDistanceKm: minDistanceKm,
+  maxDistanceKm: maxDistanceKm,
+  cost: cost,
+  isActive: isActive,
+  createdAt: DateTime(2026),
 );
