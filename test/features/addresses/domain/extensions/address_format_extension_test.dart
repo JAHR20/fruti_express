@@ -1,22 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:fruti_express_jahr_admin/features/addresses/domain/entities/address.dart';
 import 'package:fruti_express_jahr_admin/features/addresses/domain/extensions/address_format_extension.dart';
 
+import '../../../../helpers/fakes.dart';
+
 void main() {
-  final address = Address(
-    id: 'a1',
-    userId: 'u1',
-    alias: 'Casa',
-    street: 'Juárez',
-    exteriorNumber: '10',
-    neighborhood: 'Centro',
-    zipCode: '64000',
-    municipality: 'Monterrey',
-    state: 'Nuevo León',
-    createdAt: DateTime(2026),
-    latitude: 25.68,
-    longitude: -100.31,
-  );
+  final address = buildAddress();
   const base = 'Casa: Juárez #10, Centro, Monterrey, Nuevo León, C.P. 64000';
 
   test('omite interior y referencias nulos', () {
