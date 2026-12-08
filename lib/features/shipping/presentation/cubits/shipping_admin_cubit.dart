@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:fruti_express_jahr_admin/core/utils/failure_translator.dart';
 import 'package:fruti_express_jahr_admin/features/shipping/domain/entities/shipping_config.dart';
@@ -96,7 +95,6 @@ class ShippingAdminCubit extends Cubit<ShippingAdminState> {
 
     result.fold(
       (failure) {
-        debugPrint('SAVE SHIPPING CONFIG ERROR: $failure'); // 👈 temporal
         emit(
           state.copyWith(isLoading: false, error: translateFailure(failure)),
         );
