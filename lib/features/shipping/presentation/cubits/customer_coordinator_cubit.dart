@@ -60,7 +60,14 @@ class CustomerCoordinatorCubit extends Cubit<CustomerCoordinatorState> {
       await _revalidateSelectedAddress();
     });
 
-    _addressSub = _addressCubit.stream.listen((_) => _attemptAutoSelection());
+    _addressSub = _addressCubit.stream.listen((addressState) {
+      if (addressState.userId == null) {
+        _autoSelectionMade = false;
+        _validationId++;
+        return;
+      }
+      _attemptAutoSelection();
+    });
 
     _shippingSub = _customerShippingCubit.stream.listen(
       (_) => _attemptAutoSelection(),
@@ -103,7 +110,9 @@ class CustomerCoordinatorCubit extends Cubit<CustomerCoordinatorState> {
       return;
     }
 
+    final userId = _addressCubit.state.userId;
     final savedId = await _getSelectedAddressUseCase();
+    if (isClosed || _addressCubit.state.userId != userId) return;
 
     Address defaultAddress;
 
@@ -158,6 +167,8 @@ class CustomerCoordinatorCubit extends Cubit<CustomerCoordinatorState> {
   }
 
   void confirmPickup(Branch branch) {
+    _validationId++;
+    
     _cartCubit.setDeliveryMethod(DeliveryMethod.pickUp);
 
     _cartCubit.clearDeliveryAddress();
@@ -228,12 +239,10 @@ class CustomerCoordinatorCubit extends Cubit<CustomerCoordinatorState> {
       _customerProductsCubit.loadProductsByBranch(branch.id);
       _saveSelectedAddressUseCase(address.id);
 
-      // Regla de "Envío Gratis" de la sucursal ganadora.
       final branchConfig = configs
           .where((c) => c.branchId == branch.id)
           .firstOrNull;
 
-      // Costo base cotizado por el servidor y mínimo para envío gratis.
       _cartCubit.setShippingRules(
         baseRate: offer.shippingCost,
         freeThreshold: branchConfig?.minAmountForFreeShipping,
