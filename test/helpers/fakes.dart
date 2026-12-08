@@ -1,5 +1,6 @@
 import 'package:fruti_express_jahr_admin/core/enums/delivery_method.dart';
 import 'package:fruti_express_jahr_admin/core/enums/payment_method_type.dart';
+import 'package:fruti_express_jahr_admin/features/addresses/domain/entities/address.dart';
 import 'package:fruti_express_jahr_admin/features/cart/domain/entities/cart_item.dart';
 import 'package:fruti_express_jahr_admin/features/coupons/domain/entities/coupon.dart';
 import 'package:fruti_express_jahr_admin/features/coupons/domain/enums/discount_type.dart';
@@ -73,8 +74,6 @@ CartItem buildCartItem({
   branchId: branchId,
 );
 
-
-
 Coupon buildCoupon({
   String id = 'c1',
   String code = 'PROMO10',
@@ -99,4 +98,19 @@ Coupon buildCoupon({
   isActive: isActive,
   createdAt: DateTime(2026, 1, 1),
   updatedAt: DateTime(2026, 1, 1),
+);
+
+Address buildAddress({String id = 'a1'}) => Address(
+  id: id,
+  userId: 'u1',
+  alias: 'Casa',
+  street: 'Juárez',
+  exteriorNumber: '10',
+  neighborhood: 'Centro',
+  zipCode: '64000',
+  municipality: 'Monterrey',
+  state: 'Nuevo León',
+  createdAt: DateTime(2026),
+  latitude: 25.68,
+  longitude: -100.31,
 );

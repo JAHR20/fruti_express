@@ -13,22 +13,27 @@ mixin AddressValidations {
   }
 
   ResultTask<Unit> validateAddressData(Address address) {
-    if (address.street.trim().isEmpty || 
-        address.neighborhood.trim().isEmpty || 
-        address.zipCode.trim().isEmpty) {
+    if (address.street.trim().isEmpty ||
+        address.exteriorNumber.trim().isEmpty ||
+        address.neighborhood.trim().isEmpty ||
+        address.zipCode.trim().isEmpty ||
+        address.municipality.trim().isEmpty ||
+        address.state.trim().isEmpty) {
       return TaskEither.left(
         const Failure.validation(FailureCode.invalidAddressData),
       );
     }
-    
+
     // Validación básica de coordenadas geográficas
-    if (address.latitude < -90 || address.latitude > 90 || 
-        address.longitude < -180 || address.longitude > 180) {
+    if (address.latitude < -90 ||
+        address.latitude > 90 ||
+        address.longitude < -180 ||
+        address.longitude > 180) {
       return TaskEither.left(
         const Failure.validation(FailureCode.invalidCoordinates),
       );
     }
-    
+
     return TaskEither.right(unit);
   }
 }
