@@ -28,6 +28,7 @@ class InventoryCubit extends Cubit<InventoryState> {
         errorMessage: null,
         operationError: null,
         branchId: branchId,
+        inventory: state.branchId == branchId ? state.inventory : const [],
       ),
     );
 
@@ -35,11 +36,13 @@ class InventoryCubit extends Cubit<InventoryState> {
         .execute(branchId: branchId)
         .run();
 
+    if (isClosed || state.branchId != branchId) return;
+
     result.fold(
       (failure) {
         emit(
           state.copyWith(
-            isLoading: false, 
+            isLoading: false,
             errorMessage: translateFailure(failure),
           ),
         );
@@ -62,8 +65,9 @@ class InventoryCubit extends Cubit<InventoryState> {
     required String productId,
     required String branchId,
     required int quantity,
-    required bool isIncrease, 
+    required bool isIncrease,
   }) async {
+    if (state.processingProductId != null) return;
     emit(
       state.copyWith(
         processingProductId: productId,
@@ -110,7 +114,7 @@ class InventoryCubit extends Cubit<InventoryState> {
           ),
         );
 
-        await loadInventory(branchId);
+        if (state.branchId == branchId) await loadInventory(branchId);
 
         emit(state.copyWith(operationSuccessful: false));
       },

@@ -1,5 +1,7 @@
 import 'package:fruti_express_jahr_admin/features/addresses/data/datasources/address_remote_datasource.dart';
 import 'package:fruti_express_jahr_admin/features/addresses/domain/repositories/address_repository.dart';
+import 'package:fruti_express_jahr_admin/features/inventory/data/datasources/inventory_remote_datasource.dart';
+import 'package:fruti_express_jahr_admin/features/inventory/domain/repositories/inventory_repository.dart';
 import 'package:fruti_express_jahr_admin/features/shipping/data/datasources/shipping_remote_datasource.dart';
 import 'package:fruti_express_jahr_admin/features/shipping/domain/repositories/shipping_repository.dart';
 import 'package:fruti_express_jahr_admin/features/users/domain/entities/app_user.dart';
@@ -19,6 +21,13 @@ class MockAddressRemoteDataSource extends Mock
 class MockShippingRemoteDataSource extends Mock
     implements ShippingRemoteDataSource {}
 
+class MockShippingRepository extends Mock implements ShippingRepository {}
+
+class MockInventoryRepository extends Mock implements InventoryRepository {}
+
+class MockInventoryRemoteDataSource extends Mock
+    implements InventoryRemoteDataSource {}
+
 SupabaseClient buildMockSupabaseClient() {
   final client = MockSupabaseClient();
   final auth = MockGoTrueClient();
@@ -33,12 +42,11 @@ SupabaseClient buildMockSupabaseClient() {
   return client;
 }
 
-class MockShippingRepository extends Mock implements ShippingRepository {}
-
 class _MockUserWithRole extends Mock implements AppUser {}
 
-AppUser buildUserWithRole(UserRole role) {
+AppUser buildUserWithRole(UserRole role, {String? branchId}) {
   final user = _MockUserWithRole();
   when(() => user.role).thenReturn(role);
+  when(() => user.branchId).thenReturn(branchId);
   return user;
 }
