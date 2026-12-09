@@ -36,11 +36,12 @@ class CustomerProductsCubit extends Cubit<CustomerProductsState> {
        _getOffersUseCase = getOffersUseCase,
        super(const CustomerProductsState());
 
-  int _currentSearchId = 0;
+  int _listRequestId = 0;
   StreamSubscription<void>? _inventorySubscription;
   String? _listeningBranchId;
 
   Future<void> loadProductsByBranch(String branchId) async {
+    final requestId = ++_listRequestId;
     _listenToInventoryRealtime(branchId);
     emit(
       state.copyWith(
@@ -48,10 +49,12 @@ class CustomerProductsCubit extends Cubit<CustomerProductsState> {
         errorMessage: null,
         branchId: branchId,
         isOffersMode: false,
+        currentCategoryId: null,
       ),
     );
 
     final result = await _getProductsByBranchUseCase.execute(branchId).run();
+    if (isClosed || requestId != _listRequestId) return;
 
     result.fold(
       (failure) => emit(
@@ -72,7 +75,7 @@ class CustomerProductsCubit extends Cubit<CustomerProductsState> {
 
   Future<void> search(String query, String branchId) async {
     final text = query.trim();
-    final mySearchId = ++_currentSearchId;
+    final mySearchId = ++_listRequestId;
 
     if (text.isEmpty) {
       emit(
@@ -88,7 +91,7 @@ class CustomerProductsCubit extends Cubit<CustomerProductsState> {
     emit(state.copyWith(isLoading: true, errorMessage: null));
     final result = await _searchProductsUseCase.execute(text, branchId).run();
 
-    if (mySearchId != _currentSearchId) return;
+    if (isClosed || mySearchId != _listRequestId) return;
 
     result.fold(
       (failure) => emit(
@@ -111,6 +114,7 @@ class CustomerProductsCubit extends Cubit<CustomerProductsState> {
     String categoryId,
     String branchId,
   ) async {
+    final requestId = ++_listRequestId;
     _listenToInventoryRealtime(branchId);
     emit(
       state.copyWith(
@@ -124,6 +128,8 @@ class CustomerProductsCubit extends Cubit<CustomerProductsState> {
     final result = await _getProductsByCategoryUseCase
         .execute(categoryId, branchId)
         .run();
+
+    if (isClosed || requestId != _listRequestId) return;
 
     result.fold(
       (failure) => emit(
@@ -216,6 +222,7 @@ class CustomerProductsCubit extends Cubit<CustomerProductsState> {
   }
 
   Future<void> loadOffers(String branchId, {String? categoryId}) async {
+    final requestId = ++_listRequestId;
     _listenToInventoryRealtime(branchId);
     emit(
       state.copyWith(
@@ -230,6 +237,8 @@ class CustomerProductsCubit extends Cubit<CustomerProductsState> {
     final result = await _getOffersUseCase
         .execute(branchId, categoryId: categoryId)
         .run();
+
+    if (isClosed || requestId != _listRequestId) return;
 
     result.fold(
       (failure) => emit(
