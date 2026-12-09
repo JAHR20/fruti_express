@@ -8,6 +8,7 @@ import 'package:fruti_express_jahr_admin/features/inventory/domain/entities/inve
 import 'package:fruti_express_jahr_admin/features/orders/domain/entities/order.dart';
 import 'package:fruti_express_jahr_admin/features/orders/domain/enums/order_status.dart';
 import 'package:fruti_express_jahr_admin/features/orders/domain/use_cases/create_order_params.dart';
+import 'package:fruti_express_jahr_admin/features/products/domain/entities/product.dart';
 import 'package:fruti_express_jahr_admin/features/products/domain/enums/measurement_unit.dart';
 import 'package:fruti_express_jahr_admin/features/shipping/domain/entities/shipping_config.dart';
 import 'package:fruti_express_jahr_admin/features/shipping/domain/entities/shipping_rate.dart';
@@ -157,3 +158,13 @@ Inventory buildInventory({int availableStock = 10, int? localPrice}) =>
       localPrice: localPrice,
       updatedAt: DateTime(2026),
     );
+
+Product buildProduct({bool isActive = true}) => Product(
+  id: 'p1',
+  categoryId: 'cat1',
+  name: 'Manzana',
+  currentPrice: 2500,
+  measurementUnit: MeasurementUnit.piece,
+  isActive: isActive,
+  createdAt: DateTime(2026),
+);
