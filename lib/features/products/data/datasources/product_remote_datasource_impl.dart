@@ -93,8 +93,12 @@ class ProductRemoteDataSourceImpl implements ProductRemoteDataSource {
 
   @override
   Future<ProductModel> update(ProductModel model) async {
-    final Map<String, dynamic> productJson = model.toJson();
-    productJson.removeWhere((key, value) => value == null || value == '');
+    final productJson = model.toJson()
+      ..remove(_colId)
+      ..remove('created_at')
+      ..remove('updated_at');
+    if (productJson['description'] == '') productJson['description'] = null;
+    if (model.imageUrl == null) productJson.remove('image_url');
 
     final response = await supabase
         .from(_tableName)

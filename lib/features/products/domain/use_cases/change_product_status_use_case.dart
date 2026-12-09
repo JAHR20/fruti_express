@@ -1,13 +1,13 @@
 import 'package:fpdart/fpdart.dart';
-import 'package:fruti_express_jahr_admin/core/errors/failures.dart';
 import 'package:fruti_express_jahr_admin/core/errors/failure_code.dart';
+import 'package:fruti_express_jahr_admin/core/errors/failures.dart';
 import 'package:fruti_express_jahr_admin/core/types/result.dart';
 import 'package:fruti_express_jahr_admin/features/products/domain/entities/product.dart';
+import 'package:fruti_express_jahr_admin/features/products/domain/mixins/product_validations.dart';
 import 'package:fruti_express_jahr_admin/features/products/domain/repositories/product_repository.dart';
 import 'package:fruti_express_jahr_admin/features/users/domain/entities/app_user.dart';
-import 'package:fruti_express_jahr_admin/features/users/domain/extensions/profile_permissions_extension.dart';
 
-class ChangeProductStatusUseCase {
+class ChangeProductStatusUseCase with ProductValidations {
   final ProductRepository repository;
 
   ChangeProductStatusUseCase({required this.repository});
@@ -18,7 +18,7 @@ class ChangeProductStatusUseCase {
     required bool newState,
   }) {
     return TaskEither.Do(($) async {
-      await $(_validatePermissions(currentUser));
+      await $(validatePermissions(currentUser));
 
       final product = await $(repository.getById(productId));
 
@@ -30,12 +30,10 @@ class ChangeProductStatusUseCase {
     });
   }
 
-  ResultTask<Unit> _validatePermissions(AppUser u) => u.canManageCatalog 
-      ? TaskEither.right(unit)
-      : TaskEither.left(const Failure.unauthorized(FailureCode.noPermissionToPerformAction));
-
   ResultTask<Unit> _validateNecessaryChange(Product p, bool newState) =>
       p.isActive != newState
       ? TaskEither.right(unit)
-      : TaskEither.left(const Failure.validation(FailureCode.productAlreadyInRequestedState));
+      : TaskEither.left(
+          const Failure.validation(FailureCode.productAlreadyInRequestedState),
+        );
 }

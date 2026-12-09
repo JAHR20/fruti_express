@@ -1,7 +1,10 @@
 import 'package:fruti_express_jahr_admin/features/addresses/data/datasources/address_remote_datasource.dart';
 import 'package:fruti_express_jahr_admin/features/addresses/domain/repositories/address_repository.dart';
+import 'package:fruti_express_jahr_admin/features/categories/domain/repositories/category_repository.dart';
 import 'package:fruti_express_jahr_admin/features/inventory/data/datasources/inventory_remote_datasource.dart';
 import 'package:fruti_express_jahr_admin/features/inventory/domain/repositories/inventory_repository.dart';
+import 'package:fruti_express_jahr_admin/features/products/data/datasources/product_remote_datasource.dart';
+import 'package:fruti_express_jahr_admin/features/products/domain/repositories/product_repository.dart';
 import 'package:fruti_express_jahr_admin/features/shipping/data/datasources/shipping_remote_datasource.dart';
 import 'package:fruti_express_jahr_admin/features/shipping/domain/repositories/shipping_repository.dart';
 import 'package:fruti_express_jahr_admin/features/users/domain/entities/app_user.dart';
@@ -27,6 +30,13 @@ class MockInventoryRepository extends Mock implements InventoryRepository {}
 
 class MockInventoryRemoteDataSource extends Mock
     implements InventoryRemoteDataSource {}
+
+class MockProductRepository extends Mock implements ProductRepository {}
+
+class MockCategoryRepository extends Mock implements CategoryRepository {}
+
+class MockProductRemoteDataSource extends Mock
+    implements ProductRemoteDataSource {}
 
 SupabaseClient buildMockSupabaseClient() {
   final client = MockSupabaseClient();

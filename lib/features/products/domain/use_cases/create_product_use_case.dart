@@ -1,21 +1,19 @@
 import 'package:fpdart/fpdart.dart';
-import 'package:fruti_express_jahr_admin/core/errors/failures.dart';
-import 'package:fruti_express_jahr_admin/core/errors/failure_code.dart';
 import 'package:fruti_express_jahr_admin/core/types/result.dart';
 import 'package:fruti_express_jahr_admin/features/categories/domain/repositories/category_repository.dart';
 import 'package:fruti_express_jahr_admin/features/products/domain/entities/product.dart';
 import 'package:fruti_express_jahr_admin/features/products/domain/enums/measurement_unit.dart';
+import 'package:fruti_express_jahr_admin/features/products/domain/mixins/product_validations.dart';
 import 'package:fruti_express_jahr_admin/features/products/domain/repositories/product_repository.dart';
 import 'package:fruti_express_jahr_admin/features/users/domain/entities/app_user.dart';
-import 'package:fruti_express_jahr_admin/features/users/domain/extensions/profile_permissions_extension.dart';
 
-class CreateProductUseCase {
+class CreateProductUseCase with ProductValidations {
   final ProductRepository repository;
   final CategoryRepository categoryRepository;
 
   CreateProductUseCase({
-    required this.repository, 
-    required this.categoryRepository
+    required this.repository,
+    required this.categoryRepository,
   });
 
   ResultTask<Product> execute({
@@ -31,11 +29,11 @@ class CreateProductUseCase {
     final trimmedName = name.trim();
 
     return TaskEither.Do(($) async {
-      await $(_validatePermissions(currentUser));
-      await $(_validatePrices(currentPrice, comparisonPrice));
-
-      await $(_validateExistingCategory(categoryId));
-      await $(_validateUniqueName(trimmedName));
+      await $(validatePermissions(currentUser));
+      await $(validateName(trimmedName));
+      await $(validatePrices(currentPrice, comparisonPrice));
+      await $(validateCategory(categoryRepository, categoryId));
+      await $(validateUniqueName(repository, trimmedName));
 
       final product = Product(
         id: '',
@@ -47,35 +45,10 @@ class CreateProductUseCase {
         measurementUnit: measurementUnit,
         imageUrl: imageUrl,
         isActive: true,
-        createdAt: DateTime.now(), 
+        createdAt: DateTime.now(),
       );
 
       return await $(repository.create(product));
     });
   }
-
-  ResultTask<Unit> _validatePermissions(AppUser u) => u.canManageCatalog
-      ? TaskEither.right(unit)
-      : TaskEither.left(const Failure.unauthorized(FailureCode.noPermissionToPerformAction));
-
-  ResultTask<Unit> _validatePrices(int current, int? comp) =>
-      current > 0 && (comp == null || comp >= current)
-      ? TaskEither.right(unit)
-      : TaskEither.left(const Failure.validation(FailureCode.invalidPrices));
-
-  ResultTask<Unit> _validateExistingCategory(String id) => categoryRepository
-      .getById(id)
-      .flatMap(
-        (category) => category != null
-            ? TaskEither.right(unit)
-            : TaskEither.left(const Failure.validation(FailureCode.categoryNotFound)),
-      );
-
-  ResultTask<Unit> _validateUniqueName(String name) => repository
-      .existsByName(name)
-      .flatMap(
-        (exists) => exists
-            ? TaskEither.left(const Failure.alreadyExists(FailureCode.productNameAlreadyExists))
-            : TaskEither.right(unit),
-      );
 }

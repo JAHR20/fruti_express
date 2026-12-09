@@ -38,29 +38,40 @@ class AdminProductsCubit extends Cubit<AdminProductsState> {
     final result = await _getAllProductsUseCase.execute().run();
 
     result.fold(
-      (failure) => emit(state.copyWith(isLoading: false, errorMessage: translateFailure(failure))),
+      (failure) => emit(
+        state.copyWith(
+          isLoading: false,
+          errorMessage: translateFailure(failure),
+        ),
+      ),
       (products) {
-      _allProductsCache = products;
-      emit(state.copyWith(isLoading: false, products: products, errorMessage: null));
-    },
+        _allProductsCache = products;
+        emit(
+          state.copyWith(
+            isLoading: false,
+            products: products,
+            errorMessage: null,
+          ),
+        );
+      },
     );
   }
 
   void filterProductsByName(String query) {
-  final text = query.trim().toLowerCase();
+    final text = query.trim().toLowerCase();
 
-  if (text.isEmpty) {
-    emit(state.copyWith(products: _allProductsCache));
-    return;
+    if (text.isEmpty) {
+      emit(state.copyWith(products: _allProductsCache));
+      return;
+    }
+
+    final filtered = _allProductsCache.where((product) {
+      return product.name.toLowerCase().contains(text) ||
+          (product.id!.toLowerCase().contains(text));
+    }).toList();
+
+    emit(state.copyWith(products: filtered));
   }
-
-  final filtered = _allProductsCache.where((product) {
-    return product.name.toLowerCase().contains(text) ||
-           (product.id!.toLowerCase().contains(text));
-  }).toList();
-
-  emit(state.copyWith(products: filtered));
-}
 
   Future<void> createProduct({
     required AppUser currentUser,
@@ -72,19 +83,34 @@ class AdminProductsCubit extends Cubit<AdminProductsState> {
     required MeasurementUnit measurementUnit,
     File? imageFile,
   }) async {
-    emit(state.copyWith(isSavingOperation: true, operationError: null, operationSuccessful: false));
+    if (state.isSavingOperation) return;
+    emit(
+      state.copyWith(
+        isSavingOperation: true,
+        operationError: null,
+        operationSuccessful: false,
+      ),
+    );
 
     String? finalImageUrl;
 
     if (imageFile != null) {
       final realExtension = imageFile.path.split('.').last.toLowerCase();
-      final uniqueName = '${DateTime.now().millisecondsSinceEpoch}_${name.replaceAll(' ', '_')}.$realExtension';
+      final uniqueName =
+          '${DateTime.now().millisecondsSinceEpoch}_${name.replaceAll(' ', '_')}.$realExtension';
 
-      final uploadResult = await _uploadProductImageUseCase.execute(imageFile, uniqueName).run();
+      final uploadResult = await _uploadProductImageUseCase
+          .execute(imageFile, uniqueName)
+          .run();
 
       final imageFailed = uploadResult.fold(
         (failure) {
-          emit(state.copyWith(isSavingOperation: false, operationError: translateFailure(failure)));
+          emit(
+            state.copyWith(
+              isSavingOperation: false,
+              operationError: translateFailure(failure),
+            ),
+          );
           return true;
         },
         (url) {
@@ -96,20 +122,36 @@ class AdminProductsCubit extends Cubit<AdminProductsState> {
       if (imageFailed) return;
     }
 
-    final result = await _createProductUseCase.execute(
-      currentUser: currentUser,
-      categoryId: categoryId,
-      name: name,
-      description: description,
-      currentPrice: currentPrice,
-      comparisonPrice: comparisonPrice,
-      measurementUnit: measurementUnit,
-      imageUrl: finalImageUrl,
-    ).run();
+    final result = await _createProductUseCase
+        .execute(
+          currentUser: currentUser,
+          categoryId: categoryId,
+          name: name,
+          description: description,
+          currentPrice: currentPrice,
+          comparisonPrice: comparisonPrice,
+          measurementUnit: measurementUnit,
+          imageUrl: finalImageUrl,
+        )
+        .run();
 
     result.fold(
-      (failure) => emit(state.copyWith(isSavingOperation: false, operationError: translateFailure(failure))),
-      (product) => emit(state.copyWith(isSavingOperation: false, operationSuccessful: true, products: [...state.products, product])),
+      (failure) => emit(
+        state.copyWith(
+          isSavingOperation: false,
+          operationError: translateFailure(failure),
+        ),
+      ),
+      (product) {
+        _allProductsCache = [..._allProductsCache, product];
+        emit(
+          state.copyWith(
+            isSavingOperation: false,
+            operationSuccessful: true,
+            products: [...state.products, product],
+          ),
+        );
+      },
     );
   }
 
@@ -126,19 +168,34 @@ class AdminProductsCubit extends Cubit<AdminProductsState> {
     required bool isActive,
     File? imageFile,
   }) async {
-    emit(state.copyWith(processingProductId: productId, operationError: null, operationSuccessful: false));
+    if (state.processingProductId != null) return;
+    emit(
+      state.copyWith(
+        processingProductId: productId,
+        operationError: null,
+        operationSuccessful: false,
+      ),
+    );
 
     String? finalUrl = imageUrl;
 
     if (imageFile != null) {
       final realExtension = imageFile.path.split('.').last.toLowerCase();
-      final uniqueName = '${DateTime.now().millisecondsSinceEpoch}_${name.replaceAll(' ', '_')}.$realExtension';
+      final uniqueName =
+          '${DateTime.now().millisecondsSinceEpoch}_${name.replaceAll(' ', '_')}.$realExtension';
 
-      final uploadResult = await _uploadProductImageUseCase.execute(imageFile, uniqueName).run();
+      final uploadResult = await _uploadProductImageUseCase
+          .execute(imageFile, uniqueName)
+          .run();
 
       final imageFailed = uploadResult.fold(
         (failure) {
-          emit(state.copyWith(processingProductId: null, operationError: translateFailure(failure)));
+          emit(
+            state.copyWith(
+              processingProductId: null,
+              operationError: translateFailure(failure),
+            ),
+          );
           return true;
         },
         (url) {
@@ -150,26 +207,34 @@ class AdminProductsCubit extends Cubit<AdminProductsState> {
       if (imageFailed) return;
     }
 
-    final result = await _updateProductUseCase.execute(
-      currentUser: currentUser,
-      productId: productId,
-      categoryId: categoryId,
-      name: name,
-      description: description,
-      currentPrice: currentPrice,
-      comparisonPrice: comparisonPrice,
-      measurementUnit: measurementUnit,
-      imageUrl: finalUrl,
-      isActive: isActive,
-    ).run();
+    final result = await _updateProductUseCase
+        .execute(
+          currentUser: currentUser,
+          productId: productId,
+          categoryId: categoryId,
+          name: name,
+          description: description,
+          currentPrice: currentPrice,
+          comparisonPrice: comparisonPrice,
+          measurementUnit: measurementUnit,
+          imageUrl: finalUrl,
+          isActive: isActive,
+        )
+        .run();
 
-    result.fold(
-      (failure) => emit(state.copyWith(processingProductId: null, operationError: translateFailure(failure))),
-      (_) async {
-        emit(state.copyWith(processingProductId: null, operationSuccessful: true));
-        await loadAllProducts();
-      },
-    );
+    final failure = result.getLeft().toNullable();
+    if (failure != null) {
+      emit(
+        state.copyWith(
+          processingProductId: null,
+          operationError: translateFailure(failure),
+        ),
+      );
+      return;
+    }
+
+    emit(state.copyWith(processingProductId: null, operationSuccessful: true));
+    await loadAllProducts();
   }
 
   Future<void> changeProductStatus({
@@ -177,20 +242,35 @@ class AdminProductsCubit extends Cubit<AdminProductsState> {
     required String productId,
     required bool newState,
   }) async {
-    emit(state.copyWith(processingProductId: productId, operationError: null, operationSuccessful: false));
-
-    final result = await _changeProductStatusUseCase.execute(
-      currentUser: currentUser,
-      productId: productId,
-      newState: newState,
-    ).run();
-
-    result.fold(
-      (failure) => emit(state.copyWith(processingProductId: null, operationError: translateFailure(failure))),
-      (_) async {
-        emit(state.copyWith(processingProductId: null, operationSuccessful: true));
-        await loadAllProducts();
-      },
+    if (state.processingProductId != null) return;
+    emit(
+      state.copyWith(
+        processingProductId: productId,
+        operationError: null,
+        operationSuccessful: false,
+      ),
     );
+
+    final result = await _changeProductStatusUseCase
+        .execute(
+          currentUser: currentUser,
+          productId: productId,
+          newState: newState,
+        )
+        .run();
+
+    final failure = result.getLeft().toNullable();
+    if (failure != null) {
+      emit(
+        state.copyWith(
+          processingProductId: null,
+          operationError: translateFailure(failure),
+        ),
+      );
+      return;
+    }
+
+    emit(state.copyWith(processingProductId: null, operationSuccessful: true));
+    await loadAllProducts();
   }
 }
