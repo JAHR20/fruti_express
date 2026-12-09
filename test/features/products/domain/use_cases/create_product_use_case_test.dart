@@ -28,25 +28,42 @@ void main() {
       repository: repository,
       categoryRepository: categories,
     );
-    when(() => categories.getById('cat1'))
-        .thenReturn(TaskEither.right(_MockCategory()));
-    when(() => repository.existsByName('Manzana'))
-        .thenReturn(TaskEither.right(false));
-    when(() => repository.create(any()))
-        .thenReturn(TaskEither.right(buildProduct()));
+    when(
+      () => categories.getById('cat1'),
+    ).thenReturn(TaskEither.right(_MockCategory()));
+    when(
+      () => repository.existsByName('Manzana'),
+    ).thenReturn(TaskEither.right(false));
+    when(
+      () => repository.create(any()),
+    ).thenReturn(TaskEither.right(buildProduct()));
   });
 
-  create({UserRole role = UserRole.admin, int price = 2500, int? comparison}) =>
-      useCase
-          .execute(
-            currentUser: buildUserWithRole(role),
-            categoryId: 'cat1',
-            name: ' Manzana ',
-            currentPrice: price,
-            comparisonPrice: comparison,
-            measurementUnit: MeasurementUnit.piece,
-          )
-          .run();
+  create({
+    String name = ' Manzana ',
+    UserRole role = UserRole.admin,
+    int price = 2500,
+    int? comparison,
+  }) => useCase
+      .execute(
+        currentUser: buildUserWithRole(role),
+        categoryId: 'cat1',
+        name: name,
+        currentPrice: price,
+        comparisonPrice: comparison,
+        measurementUnit: MeasurementUnit.piece,
+      )
+      .run();
+
+  test('rechaza un nombre vacío', () async {
+    final result = await create(name: '   ');
+
+    expect(
+      result.getLeft().toNullable(),
+      const Failure.validation(FailureCode.invalidProductName),
+    );
+    verifyZeroInteractions(repository);
+  });
 
   test('crea el producto activo y con el nombre sin espacios', () async {
     expect((await create()).isRight(), isTrue);
@@ -89,8 +106,9 @@ void main() {
   });
 
   test('rechaza un nombre repetido', () async {
-    when(() => repository.existsByName('Manzana'))
-        .thenReturn(TaskEither.right(true));
+    when(
+      () => repository.existsByName('Manzana'),
+    ).thenReturn(TaskEither.right(true));
 
     final result = await create();
 

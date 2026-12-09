@@ -23,10 +23,8 @@ void main() {
       repository: repository,
       categoryRepository: categories,
     );
-    when(() => repository.getById('p1'))
-        .thenReturn(TaskEither.right(product));
-    when(() => repository.update(any()))
-        .thenReturn(TaskEither.right(product));
+    when(() => repository.getById('p1')).thenReturn(TaskEither.right(product));
+    when(() => repository.update(any())).thenReturn(TaskEither.right(product));
   });
 
   update({String name = 'Manzana', UserRole role = UserRole.admin}) => useCase
@@ -41,18 +39,25 @@ void main() {
       )
       .run();
 
+  test('rechaza un nombre vacío', () async {
+    expect((await update(name: '   ')).isLeft(), isTrue);
+    verifyZeroInteractions(repository);
+  });
+
   test('actualiza sin revalidar nombre ni categoría iguales', () async {
     expect((await update()).isRight(), isTrue);
 
-    verify(() => repository.update(product.copyWith(currentPrice: 3000)))
-        .called(1);
+    verify(
+      () => repository.update(product.copyWith(currentPrice: 3000)),
+    ).called(1);
     verifyNever(() => repository.existsByName(any()));
     verifyZeroInteractions(categories);
   });
 
   test('rechaza cambiar a un nombre repetido', () async {
-    when(() => repository.existsByName('Pera'))
-        .thenReturn(TaskEither.right(true));
+    when(
+      () => repository.existsByName('Pera'),
+    ).thenReturn(TaskEither.right(true));
 
     expect((await update(name: 'Pera')).isLeft(), isTrue);
     verifyNever(() => repository.update(any()));

@@ -14,8 +14,8 @@ class CreateProductUseCase {
   final CategoryRepository categoryRepository;
 
   CreateProductUseCase({
-    required this.repository, 
-    required this.categoryRepository
+    required this.repository,
+    required this.categoryRepository,
   });
 
   ResultTask<Product> execute({
@@ -32,6 +32,7 @@ class CreateProductUseCase {
 
     return TaskEither.Do(($) async {
       await $(_validatePermissions(currentUser));
+      await $(_validateName(trimmedName));
       await $(_validatePrices(currentPrice, comparisonPrice));
 
       await $(_validateExistingCategory(categoryId));
@@ -47,7 +48,7 @@ class CreateProductUseCase {
         measurementUnit: measurementUnit,
         imageUrl: imageUrl,
         isActive: true,
-        createdAt: DateTime.now(), 
+        createdAt: DateTime.now(),
       );
 
       return await $(repository.create(product));
@@ -56,7 +57,9 @@ class CreateProductUseCase {
 
   ResultTask<Unit> _validatePermissions(AppUser u) => u.canManageCatalog
       ? TaskEither.right(unit)
-      : TaskEither.left(const Failure.unauthorized(FailureCode.noPermissionToPerformAction));
+      : TaskEither.left(
+          const Failure.unauthorized(FailureCode.noPermissionToPerformAction),
+        );
 
   ResultTask<Unit> _validatePrices(int current, int? comp) =>
       current > 0 && (comp == null || comp >= current)
@@ -68,14 +71,26 @@ class CreateProductUseCase {
       .flatMap(
         (category) => category != null
             ? TaskEither.right(unit)
-            : TaskEither.left(const Failure.validation(FailureCode.categoryNotFound)),
+            : TaskEither.left(
+                const Failure.validation(FailureCode.categoryNotFound),
+              ),
       );
 
   ResultTask<Unit> _validateUniqueName(String name) => repository
       .existsByName(name)
       .flatMap(
         (exists) => exists
-            ? TaskEither.left(const Failure.alreadyExists(FailureCode.productNameAlreadyExists))
+            ? TaskEither.left(
+                const Failure.alreadyExists(
+                  FailureCode.productNameAlreadyExists,
+                ),
+              )
             : TaskEither.right(unit),
       );
+
+  ResultTask<Unit> _validateName(String name) => name.isNotEmpty
+      ? TaskEither.right(unit)
+      : TaskEither.left(
+          const Failure.validation(FailureCode.invalidProductName),
+        );
 }
