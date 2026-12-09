@@ -4,6 +4,7 @@ import 'package:fruti_express_jahr_admin/features/addresses/domain/entities/addr
 import 'package:fruti_express_jahr_admin/features/cart/domain/entities/cart_item.dart';
 import 'package:fruti_express_jahr_admin/features/coupons/domain/entities/coupon.dart';
 import 'package:fruti_express_jahr_admin/features/coupons/domain/enums/discount_type.dart';
+import 'package:fruti_express_jahr_admin/features/inventory/domain/entities/inventory.dart';
 import 'package:fruti_express_jahr_admin/features/orders/domain/entities/order.dart';
 import 'package:fruti_express_jahr_admin/features/orders/domain/enums/order_status.dart';
 import 'package:fruti_express_jahr_admin/features/orders/domain/use_cases/create_order_params.dart';
@@ -146,3 +147,13 @@ ShippingConfig buildShippingConfig({
   minAmountForFreeShipping: minAmountForFreeShipping,
   createdAt: DateTime(2026),
 );
+
+Inventory buildInventory({int availableStock = 10, int? localPrice}) =>
+    Inventory(
+      productId: 'p1',
+      branchId: 'b1',
+      availableStock: availableStock,
+      reservedStock: 0,
+      localPrice: localPrice,
+      updatedAt: DateTime(2026),
+    );
