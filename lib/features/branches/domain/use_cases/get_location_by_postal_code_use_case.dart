@@ -54,7 +54,6 @@ class GetLocationByPostalCodeUseCase {
       // Agrupar colonias por CP
       final Map<String, List<String>> neighborhoodsByCp = {};
 
-      // 🌟 neighborhoods, postalCode, name
       for (final neighborhood in municipalityInfo.neighborhoods) {
         neighborhoodsByCp.putIfAbsent(neighborhood.postalCode, () => []);
         neighborhoodsByCp[neighborhood.postalCode]!.add(neighborhood.name); 
