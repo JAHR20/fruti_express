@@ -1,6 +1,7 @@
 import 'package:fruti_express_jahr_admin/core/enums/delivery_method.dart';
 import 'package:fruti_express_jahr_admin/core/enums/payment_method_type.dart';
 import 'package:fruti_express_jahr_admin/features/addresses/domain/entities/address.dart';
+import 'package:fruti_express_jahr_admin/features/branches/domain/entities/branch.dart';
 import 'package:fruti_express_jahr_admin/features/cart/domain/entities/cart_item.dart';
 import 'package:fruti_express_jahr_admin/features/coupons/domain/entities/coupon.dart';
 import 'package:fruti_express_jahr_admin/features/coupons/domain/enums/discount_type.dart';
@@ -167,4 +168,19 @@ Product buildProduct({bool isActive = true}) => Product(
   measurementUnit: MeasurementUnit.piece,
   isActive: isActive,
   createdAt: DateTime(2026),
+);
+
+Branch buildBranch({bool active = true}) => Branch(
+  id: 'b1',
+  name: 'Centro',
+  street: 'Juárez',
+  exteriorNumber: '10',
+  postalCode: '64000',
+  neighborhood: 'Centro',
+  municipality: 'Monterrey',
+  state: 'Nuevo León',
+  latitude: 25.68,
+  longitude: -100.31,
+  active: active,
+  creationDate: DateTime(2026),
 );

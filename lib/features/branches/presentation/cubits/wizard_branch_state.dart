@@ -29,6 +29,7 @@ abstract class WizardBranchState with _$WizardBranchState {
     String? errorMessage,
     @Default(false) bool isSaveSuccessful,
     @Default(false) bool isStep1Completed,
+    @Default(false) bool editionLoadFailed,
     String? createdBranchId,
   }) = _WizardBranchState;
 }

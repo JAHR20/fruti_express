@@ -27,7 +27,7 @@ class ChangeBranchStatusUseCase {
       final branch = await $(repository.getById(branchId));
       if (branch == null) {
         return await $(
-          TaskEither.left(const Failure.server(FailureCode.branchNotFound)),
+          TaskEither.left(const Failure.notFound(FailureCode.branchNotFound)),
         );
       }
 
