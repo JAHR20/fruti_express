@@ -21,6 +21,7 @@ void main() {
     repository = MockBranchRepository();
     useCase = UpdateBranchUseCase(repository);
     when(() => repository.getById('b1')).thenReturn(TaskEither.right(branch));
+    when(() => repository.getByName(any())).thenReturn(TaskEither.right(null));
   });
 
   Future<Either<Failure, Branch>> update(
@@ -32,8 +33,9 @@ void main() {
 
   test('actualiza la sucursal', () async {
     final modified = branch.copyWith(name: 'Norte');
-    when(() => repository.update(modified))
-        .thenReturn(TaskEither.right(modified));
+    when(
+      () => repository.update(modified),
+    ).thenReturn(TaskEither.right(modified));
 
     expect((await update(modified)).toNullable(), modified);
   });
@@ -46,7 +48,22 @@ void main() {
   test('falla si la sucursal no existe', () async {
     when(() => repository.getById('b1')).thenReturn(TaskEither.right(null));
 
-    expect((await update(branch)).isLeft(), isTrue);
+    final result = await update(branch);
+
+    expect(
+      result.getLeft().toNullable(),
+      const Failure.notFound(FailureCode.branchNotFound),
+    );
+    verifyNever(() => repository.update(any()));
+  });
+
+  test('rechaza campos obligatorios vacíos', () async {
+    final result = await update(branch.copyWith(street: ' '));
+
+    expect(
+      result.getLeft().toNullable(),
+      const Failure.validation(FailureCode.missingRequiredFields),
+    );
     verifyNever(() => repository.update(any()));
   });
 
@@ -71,5 +88,28 @@ void main() {
       const Failure.validation(FailureCode.locationCoordinatesRequired),
     );
     verifyNever(() => repository.update(any()));
+  });
+
+  test('rechaza un nombre que ya usa otra sucursal', () async {
+    final other = branch.copyWith(id: 'b2', name: 'Norte');
+    when(
+      () => repository.getByName('Norte'),
+    ).thenReturn(TaskEither.right(other));
+
+    final result = await update(branch.copyWith(name: 'Norte'));
+
+    expect(
+      result.getLeft().toNullable(),
+      const Failure.alreadyExists(FailureCode.branchNameAlreadyExists),
+    );
+    verifyNever(() => repository.update(any()));
+  });
+
+  test('no revisa el nombre si no cambió', () async {
+    when(() => repository.update(branch)).thenReturn(TaskEither.right(branch));
+
+    await update(branch);
+
+    verifyNever(() => repository.getByName(any()));
   });
 }

@@ -107,6 +107,7 @@ class WizardBranchCubit extends Cubit<WizardBranchState> {
     emit(
       state.copyWith(
         isSearchingLocation: true,
+        editionLoadFailed: false,
         currentStep: initialStep,
         createdBranchId: branch.id,
         name: branch.name,
@@ -122,70 +123,34 @@ class WizardBranchCubit extends Cubit<WizardBranchState> {
         selectedPostalCodes: [],
         neighborhoodsByPostalCode: {},
         shippingConfig: null,
-
         errorMessage: null,
       ),
     );
 
-    List<String> savedCodes = [];
-
     final coverageResult = await _getCoverageUseCase.execute(branch.id).run();
-
-    coverageResult.fold(
-      (failure) {
-        savedCodes = [];
-      },
-      (codes) {
-        savedCodes = codes;
-      },
-    );
-
-    ShippingConfig? config;
-
     final configResult = await _getShippingConfigUseCase
         .execute(branch.id)
         .run();
+    if (isClosed) return;
 
-    configResult.fold(
-      (failure) {
-        config = null;
-      },
-      (result) {
-        config = result;
-      },
-    );
-
-    if (branch.postalCode.isNotEmpty) {
-      final locationResult = await _getLocationByPostalCodeUseCase
-          .execute(branch.postalCode)
-          .run();
-
-      locationResult.fold(
-        (failure) {
-          emit(
-            state.copyWith(
-              isSearchingLocation: false,
-              selectedPostalCodes: savedCodes,
-              shippingConfig: config,
-            ),
-          );
-        },
-        (location) {
-          emit(
-            state.copyWith(
-              isSearchingLocation: false,
-              state: location.state,
-              municipality: location.municipality,
-              availablePostalCodes: location.availablePostalCodes,
-              selectedPostalCodes: savedCodes,
-              neighborhoodsByPostalCode: location.neighborhoodsByPostalCode,
-              shippingConfig: config,
-              errorMessage: null,
-            ),
-          );
-        },
+    final loadFailure =
+        coverageResult.getLeft().toNullable() ??
+        configResult.getLeft().toNullable();
+    if (loadFailure != null) {
+      emit(
+        state.copyWith(
+          isSearchingLocation: false,
+          editionLoadFailed: true,
+          errorMessage: translateFailure(loadFailure),
+        ),
       );
-    } else {
+      return;
+    }
+
+    final savedCodes = coverageResult.getRight().toNullable() ?? <String>[];
+    final config = configResult.getRight().toNullable();
+
+    if (branch.postalCode.isEmpty) {
       emit(
         state.copyWith(
           isSearchingLocation: false,
@@ -193,7 +158,35 @@ class WizardBranchCubit extends Cubit<WizardBranchState> {
           shippingConfig: config,
         ),
       );
+      return;
     }
+
+    final locationResult = await _getLocationByPostalCodeUseCase
+        .execute(branch.postalCode)
+        .run();
+    if (isClosed) return;
+
+    locationResult.fold(
+      (failure) => emit(
+        state.copyWith(
+          isSearchingLocation: false,
+          selectedPostalCodes: savedCodes,
+          shippingConfig: config,
+        ),
+      ),
+      (location) => emit(
+        state.copyWith(
+          isSearchingLocation: false,
+          state: location.state,
+          municipality: location.municipality,
+          availablePostalCodes: location.availablePostalCodes,
+          selectedPostalCodes: savedCodes,
+          neighborhoodsByPostalCode: location.neighborhoodsByPostalCode,
+          shippingConfig: config,
+          errorMessage: null,
+        ),
+      ),
+    );
   }
 
   Future<void> saveStep1({
@@ -266,6 +259,17 @@ class WizardBranchCubit extends Cubit<WizardBranchState> {
 
   Future<void> finishWizard(AppUser currentUser) async {
     if (state.isSaving) return;
+
+    if (state.editionLoadFailed) {
+      emit(
+        state.copyWith(
+          errorMessage:
+              'No se pudo cargar la información de la sucursal. '
+              'Cierra y vuelve a abrir la edición.',
+        ),
+      );
+      return;
+    }
 
     final branchId = state.createdBranchId;
 

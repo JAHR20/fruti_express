@@ -55,7 +55,11 @@ void main() {
     truncated: false,
     neighborhoods: [
       PostaliNeighborhood(postalCode: '64000', name: 'Centro', type: 'Colonia'),
-      PostaliNeighborhood(postalCode: '64010', name: 'Obispado', type: 'Colonia'),
+      PostaliNeighborhood(
+        postalCode: '64010',
+        name: 'Obispado',
+        type: 'Colonia',
+      ),
     ],
   );
 
@@ -79,29 +83,31 @@ void main() {
       saveShippingConfigUseCase: SaveShippingConfigUseCase(shipping),
       logger: logger,
     );
-    when(() => postali.fetchPostalCode('64000'))
-        .thenAnswer((_) async => postalInfo);
+    when(
+      () => postali.fetchPostalCode('64000'),
+    ).thenAnswer((_) async => postalInfo);
     when(
       () => postali.fetchMunicipality(
         stateSlug: 'nuevo-leon',
         municipalitySlug: 'monterrey',
       ),
     ).thenAnswer((_) async => municipalityInfo);
-    when(() => branches.getByName('Centro'))
-        .thenReturn(TaskEither.right(null));
+    when(() => branches.getByName(any())).thenReturn(TaskEither.right(null));
     when(() => branches.create(any())).thenReturn(TaskEither.right(branch));
     when(() => branches.getById('b1')).thenReturn(TaskEither.right(branch));
     when(() => branches.update(any())).thenReturn(TaskEither.right(branch));
-    when(() => branches.getCoverage('b1'))
-        .thenReturn(TaskEither.right(['64000']));
+    when(
+      () => branches.getCoverage('b1'),
+    ).thenReturn(TaskEither.right(['64000']));
     when(
       () => branches.updateCoverage(
         branchId: 'b1',
         postalCodes: any(named: 'postalCodes'),
       ),
     ).thenReturn(TaskEither.right(unit));
-    when(() => shipping.getConfig('b1'))
-        .thenReturn(TaskEither.right(buildShippingConfig()));
+    when(
+      () => shipping.getConfig('b1'),
+    ).thenReturn(TaskEither.right(buildShippingConfig()));
     when(() => shipping.saveConfig(any())).thenReturn(TaskEither.right(unit));
   });
 
@@ -176,8 +182,9 @@ void main() {
 
     test('un código que no existe borra la ubicación y avisa', () async {
       await cubit.searchByPostalCode('64000');
-      when(() => postali.fetchPostalCode('99999'))
-          .thenAnswer((_) async => null);
+      when(
+        () => postali.fetchPostalCode('99999'),
+      ).thenAnswer((_) async => null);
 
       await cubit.searchByPostalCode('99999');
 
@@ -187,8 +194,9 @@ void main() {
 
     test('una respuesta atrasada no pisa el código nuevo', () async {
       final slow = Completer<PostaliPostalCode?>();
-      when(() => postali.fetchPostalCode('64000'))
-          .thenAnswer((_) => slow.future);
+      when(
+        () => postali.fetchPostalCode('64000'),
+      ).thenAnswer((_) => slow.future);
 
       final searching = cubit.searchByPostalCode('64000');
       await cubit.searchByPostalCode('6400');
@@ -225,8 +233,7 @@ void main() {
       await cubit.saveStep1(currentUser: admin, branchToEdit: branch);
 
       final sent =
-          verify(() => branches.update(captureAny())).captured.single
-              as Branch;
+          verify(() => branches.update(captureAny())).captured.single as Branch;
       expect(sent.name, 'Norte');
       expect(sent.municipality, 'Monterrey');
       verifyNever(() => branches.create(any()));
@@ -245,8 +252,9 @@ void main() {
 
     test('un doble toque crea una sola vez', () async {
       final response = Completer<Either<Failure, Branch>>();
-      when(() => branches.create(any()))
-          .thenReturn(TaskEither(() => response.future));
+      when(
+        () => branches.create(any()),
+      ).thenReturn(TaskEither(() => response.future));
       await fillStep1();
 
       final firstTap = cubit.saveStep1(currentUser: admin);
@@ -271,13 +279,51 @@ void main() {
     });
 
     test('conserva los códigos guardados si falla la ubicación', () async {
-      when(() => postali.fetchPostalCode('64000'))
-          .thenAnswer((_) async => null);
+      when(
+        () => postali.fetchPostalCode('64000'),
+      ).thenAnswer((_) async => null);
 
       await cubit.initializeEdition(branch, 2);
 
       expect(cubit.state.selectedPostalCodes, ['64000']);
       expect(cubit.state.isSearchingLocation, isFalse);
+    });
+
+    test('si falla la cobertura, no deja terminar el asistente', () async {
+      when(
+        () => branches.getCoverage('b1'),
+      ).thenReturn(TaskEither.left(failure));
+
+      await cubit.initializeEdition(branch, 2);
+      await cubit.finishWizard(admin);
+
+      expect(cubit.state.editionLoadFailed, isTrue);
+      expect(cubit.state.isSaveSuccessful, isFalse);
+      verifyNever(
+        () => branches.updateCoverage(
+          branchId: any(named: 'branchId'),
+          postalCodes: any(named: 'postalCodes'),
+        ),
+      );
+      verifyNever(() => shipping.saveConfig(any()));
+    });
+
+    test('si falla la configuración, no deja terminar el asistente', () async {
+      when(() => shipping.getConfig('b1')).thenReturn(TaskEither.left(failure));
+
+      await cubit.initializeEdition(branch, 2);
+      await cubit.finishWizard(admin);
+
+      expect(cubit.state.editionLoadFailed, isTrue);
+      verifyNever(() => shipping.saveConfig(any()));
+    });
+
+    test('una sucursal sin configuración sí puede terminar', () async {
+      when(() => shipping.getConfig('b1')).thenReturn(TaskEither.right(null));
+
+      await cubit.initializeEdition(branch, 2);
+
+      expect(cubit.state.editionLoadFailed, isFalse);
     });
   });
 
@@ -320,8 +366,9 @@ void main() {
     });
 
     test('si falla la configuración no marca éxito', () async {
-      when(() => shipping.saveConfig(any()))
-          .thenReturn(TaskEither.left(failure));
+      when(
+        () => shipping.saveConfig(any()),
+      ).thenReturn(TaskEither.left(failure));
       await cubit.initializeEdition(branch, 2);
 
       await cubit.finishWizard(admin);
