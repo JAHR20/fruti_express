@@ -33,7 +33,7 @@ class WizardBranchCubit extends Cubit<WizardBranchState> {
     required UpdateBranchCoverageUseCase updateBranchCoverageUseCase,
     required GetShippingConfigUseCase getShippingConfigUseCase,
     required SaveShippingConfigUseCase saveShippingConfigUseCase,
-    required AppLogger logger
+    required AppLogger logger,
   }) : _createBranchUseCase = createBranchUseCase,
        _updateBranchUseCase = updateBranchUseCase,
        _getLocationByPostalCodeUseCase = getLocationByPostalCodeUseCase,
@@ -200,6 +200,8 @@ class WizardBranchCubit extends Cubit<WizardBranchState> {
     required AppUser currentUser,
     Branch? branchToEdit,
   }) async {
+    if (state.isSaving) return;
+
     if (state.municipality == null || state.state == null) {
       emit(state.copyWith(errorMessage: _incompleteAddressMessage));
       return;
@@ -263,6 +265,8 @@ class WizardBranchCubit extends Cubit<WizardBranchState> {
   }
 
   Future<void> finishWizard(AppUser currentUser) async {
+    if (state.isSaving) return;
+
     final branchId = state.createdBranchId;
 
     if (branchId == null) {
@@ -330,20 +334,24 @@ class WizardBranchCubit extends Cubit<WizardBranchState> {
 
   Future<void> searchByPostalCode(String postalCode) async {
     emit(state.copyWith(postalCode: postalCode));
-    if (postalCode.length != 5) return;
+
+    if (postalCode.length != 5) {
+      _clearLocation();
+      return;
+    }
 
     emit(state.copyWith(isSearchingLocation: true, errorMessage: null));
     final result = await _getLocationByPostalCodeUseCase
         .execute(postalCode)
         .run();
 
+    if (isClosed || state.postalCode != postalCode) return;
+
     result.fold(
-      (failure) => emit(
-        state.copyWith(
-          isSearchingLocation: false,
-          errorMessage: translateFailure(failure),
-        ),
-      ),
+      (failure) {
+        _clearLocation();
+        emit(state.copyWith(errorMessage: translateFailure(failure)));
+      },
       (location) => emit(
         state.copyWith(
           isSearchingLocation: false,
@@ -353,6 +361,19 @@ class WizardBranchCubit extends Cubit<WizardBranchState> {
           selectedPostalCodes: location.availablePostalCodes,
           neighborhoodsByPostalCode: location.neighborhoodsByPostalCode,
         ),
+      ),
+    );
+  }
+
+  void _clearLocation() {
+    emit(
+      state.copyWith(
+        isSearchingLocation: false,
+        state: null,
+        municipality: null,
+        availablePostalCodes: [],
+        selectedPostalCodes: [],
+        neighborhoodsByPostalCode: {},
       ),
     );
   }

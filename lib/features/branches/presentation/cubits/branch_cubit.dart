@@ -114,6 +114,8 @@ class BranchCubit extends Cubit<BranchState> {
     required String branchId,
     required bool newState,
   }) async {
+    if (state.branchProcessingId != null) return;
+    
     emit(state.copyWith(branchProcessingId: branchId, errorMessage: null));
 
     final result = await _changeBranchStatusUseCase
