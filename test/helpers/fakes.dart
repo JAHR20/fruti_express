@@ -3,6 +3,7 @@ import 'package:fruti_express_jahr_admin/core/enums/payment_method_type.dart';
 import 'package:fruti_express_jahr_admin/features/addresses/domain/entities/address.dart';
 import 'package:fruti_express_jahr_admin/features/branches/domain/entities/branch.dart';
 import 'package:fruti_express_jahr_admin/features/cart/domain/entities/cart_item.dart';
+import 'package:fruti_express_jahr_admin/features/categories/domain/entities/category.dart';
 import 'package:fruti_express_jahr_admin/features/coupons/domain/entities/coupon.dart';
 import 'package:fruti_express_jahr_admin/features/coupons/domain/enums/discount_type.dart';
 import 'package:fruti_express_jahr_admin/features/inventory/domain/entities/inventory.dart';
@@ -183,4 +184,18 @@ Branch buildBranch({bool active = true}) => Branch(
   longitude: -100.31,
   active: active,
   creationDate: DateTime(2026),
+);
+
+
+Category buildCategory({
+  String id = 'cat1',
+  String name = 'Frutas',
+  bool isActive = true,
+  String? parentCategoryId,
+}) => Category(
+  id: id,
+  name: name,
+  isActive: isActive,
+  parentCategoryId: parentCategoryId,
+  createdAt: DateTime(2026),
 );

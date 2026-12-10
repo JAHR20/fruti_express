@@ -84,6 +84,8 @@ class CategoryCubit extends Cubit<CategoryState> {
     required String categoryId,
     required bool newState,
   }) async {
+    if (state.processingCategoryId != null) return;
+
     emit(
       state.copyWith(
         processingCategoryId: categoryId,
@@ -100,23 +102,19 @@ class CategoryCubit extends Cubit<CategoryState> {
         )
         .run();
 
-    result.fold(
-      (failure) {
-        emit(
-          state.copyWith(
-            processingCategoryId: null,
-            operationError: translateFailure(failure),
-          ),
-        );
-      },
-      (_) async {
-        emit(
-          state.copyWith(processingCategoryId: null, operationSuccessful: true),
-        );
+    final failure = result.getLeft().toNullable();
+    if (failure != null) {
+      emit(
+        state.copyWith(
+          processingCategoryId: null,
+          operationError: translateFailure(failure),
+        ),
+      );
+      return;
+    }
 
-        await loadCategories(currentUser);
-      },
-    );
+    emit(state.copyWith(processingCategoryId: null, operationSuccessful: true));
+    await loadCategories(currentUser);
   }
 
   Future<void> createCategory({
@@ -126,6 +124,8 @@ class CategoryCubit extends Cubit<CategoryState> {
     XFile? selectedImage,
     String? parentCategoryId,
   }) async {
+    if (state.isSavingOperation) return;
+
     emit(
       state.copyWith(
         isSavingOperation: true,
@@ -141,23 +141,18 @@ class CategoryCubit extends Cubit<CategoryState> {
           .execute(file: selectedImage, uniqueIdentifier: name)
           .run();
 
-      final imageFailed = uploadResult.fold(
-        (failure) {
-          emit(
-            state.copyWith(
-              isSavingOperation: false,
-              operationError: 'Error al subir imagen: ${translateFailure(failure)}',
-            ),
-          );
-          return true;
-        },
-        (url) {
-          finalImageUrl = url;
-          return false;
-        },
-      );
-
-      if (imageFailed) return;
+      final uploadFailure = uploadResult.getLeft().toNullable();
+      if (uploadFailure != null) {
+        emit(
+          state.copyWith(
+            isSavingOperation: false,
+            operationError:
+                'Error al subir imagen: ${translateFailure(uploadFailure)}',
+          ),
+        );
+        return;
+      }
+      finalImageUrl = uploadResult.getRight().toNullable();
     }
 
     final result = await _createCategoryUseCase
@@ -170,20 +165,19 @@ class CategoryCubit extends Cubit<CategoryState> {
         )
         .run();
 
-    result.fold(
-      (failure) {
-        emit(
-          state.copyWith(
-            isSavingOperation: false,
-            operationError: translateFailure(failure),
-          ),
-        );
-      },
-      (_) async {
-        emit(state.copyWith(isSavingOperation: false, operationSuccessful: true));
-        await loadCategories(currentUser);
-      },
-    );
+    final failure = result.getLeft().toNullable();
+    if (failure != null) {
+      emit(
+        state.copyWith(
+          isSavingOperation: false,
+          operationError: translateFailure(failure),
+        ),
+      );
+      return;
+    }
+
+    emit(state.copyWith(isSavingOperation: false, operationSuccessful: true));
+    await loadCategories(currentUser);
   }
 
   Future<void> updateCategory({
@@ -195,6 +189,8 @@ class CategoryCubit extends Cubit<CategoryState> {
     String? parentCategoryId,
     bool? isActive,
   }) async {
+    if (state.processingCategoryId != null) return;
+
     emit(
       state.copyWith(
         processingCategoryId: categoryId,
@@ -209,30 +205,21 @@ class CategoryCubit extends Cubit<CategoryState> {
       final identifier = name ?? categoryId;
 
       final uploadResult = await _uploadCategoryImageUseCase
-          .execute(
-            file: selectedImage,
-            uniqueIdentifier: identifier,
-          )
+          .execute(file: selectedImage, uniqueIdentifier: identifier)
           .run();
 
-      final imageFailed = uploadResult.fold(
-        (failure) {
-          emit(
-            state.copyWith(
-              processingCategoryId: null,
-              operationError:
-                  'Error al actualizar la imagen: ${translateFailure(failure)}',
-            ),
-          );
-          return true;
-        },
-        (url) {
-          finalImageUrl = url;
-          return false;
-        },
-      );
-
-      if (imageFailed) return;
+      final uploadFailure = uploadResult.getLeft().toNullable();
+      if (uploadFailure != null) {
+        emit(
+          state.copyWith(
+            processingCategoryId: null,
+            operationError:
+                'Error al actualizar la imagen: ${translateFailure(uploadFailure)}',
+          ),
+        );
+        return;
+      }
+      finalImageUrl = uploadResult.getRight().toNullable();
     }
 
     final result = await _updateCategoryUseCase
@@ -247,21 +234,18 @@ class CategoryCubit extends Cubit<CategoryState> {
         )
         .run();
 
-    result.fold(
-      (failure) {
-        emit(
-          state.copyWith(
-            processingCategoryId: null,
-            operationError: translateFailure(failure),
-          ),
-        );
-      },
-      (_) async {
-        emit(
-          state.copyWith(processingCategoryId: null, operationSuccessful: true),
-        );
-        await loadCategories(currentUser);
-      },
-    );
+    final failure = result.getLeft().toNullable();
+    if (failure != null) {
+      emit(
+        state.copyWith(
+          processingCategoryId: null,
+          operationError: translateFailure(failure),
+        ),
+      );
+      return;
+    }
+
+    emit(state.copyWith(processingCategoryId: null, operationSuccessful: true));
+    await loadCategories(currentUser);
   }
 }
