@@ -39,10 +39,9 @@ extension UserPermissions on AppUser {
 
   bool get canReactivateUser => isAdmin || isManager;
 
-  bool canAssignDeliveryPersonToBranch(String targetBranchId) =>
-      isAdmin || (isManager && branchId == targetBranchId);
+ bool canAssignDeliveryPersonToBranch(String targetBranchId) => isAdmin;
 
-  bool get canMakeUserDeliveryPerson => isAdmin || isManager;
+  bool get canMakeUserDeliveryPerson => isAdmin;
 
   bool get canMakeUserManager => isAdmin;
 

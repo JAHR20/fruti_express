@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:fruti_express_jahr_admin/features/users/data/models/app_user_model.dart';
 import 'package:fruti_express_jahr_admin/features/users/data/models/user_profile_model.dart';
 import 'package:fruti_express_jahr_admin/features/users/domain/enums/user_role.dart';
@@ -96,7 +95,6 @@ class UserRemoteDatasourceImpl implements UserRemoteDatasource {
     required String role,
     String? branchId,
   }) async {
-    debugPrint('changeRole -> id=$id role=$role branchId=$branchId');
     final response = await supabase
         .from(_tableName)
         .update({_colRole: role, _colBranchId: branchId})

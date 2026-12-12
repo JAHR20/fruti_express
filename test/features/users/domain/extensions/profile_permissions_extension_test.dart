@@ -34,6 +34,7 @@ void main() {
     'crear sucursales': (u) => u.canCreateBranch,
     'nombrar encargados': (u) => u.canMakeUserManager,
     'nombrar administradores': (u) => u.canMakeUserAdmin,
+    'nombrar repartidores': (u) => u.canMakeUserDeliveryPerson,
   };
   adminOnly.forEach((name, check) {
     test('solo el admin puede $name', () {
@@ -49,7 +50,6 @@ void main() {
     'gestionar los usuarios': (u) => u.canManageUsers,
     'gestionar los banners': (u) => u.canManageBanners,
     'reactivar usuarios': (u) => u.canReactivateUser,
-    'nombrar repartidores': (u) => u.canMakeUserDeliveryPerson,
   };
   staffOnly.forEach((name, check) {
     test('solo el personal puede $name', () {
@@ -120,25 +120,11 @@ void main() {
   });
 
   group('canAssignDeliveryPersonToBranch', () {
-    test('el admin puede en cualquier sucursal', () {
-      expect(
-        userOf(UserRole.admin).canAssignDeliveryPersonToBranch('b2'),
-        isTrue,
-      );
-    });
-
-    test('el encargado solo en su sucursal', () {
-      final manager = userOf(UserRole.manager, branchId: 'b1');
-
-      expect(manager.canAssignDeliveryPersonToBranch('b1'), isTrue);
-      expect(manager.canAssignDeliveryPersonToBranch('b2'), isFalse);
-    });
-
-    test('el repartidor y el cliente no pueden', () {
-      for (final role in [UserRole.deliveryPerson, UserRole.customer]) {
+    test('solo el admin puede, en cualquier sucursal', () {
+      for (final role in UserRole.values) {
         expect(
           userOf(role, branchId: 'b1').canAssignDeliveryPersonToBranch('b1'),
-          isFalse,
+          role == UserRole.admin,
           reason: '$role',
         );
       }
