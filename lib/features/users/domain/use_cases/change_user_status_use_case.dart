@@ -17,33 +17,61 @@ class ChangeUserStatusUseCase {
     required bool activate,
   }) {
     return TaskEither.Do(($) async {
+      await $(_validateNotSelf(currentUser, targetUserId));
+
       final targetUser = await $(repository.getById(targetUserId));
 
       await $(_validatePermissions(currentUser, targetUser));
       await $(_validateStatusChange(targetUser, activate));
 
-      return await $(repository.changeStatus(
-        id: targetUser.id,
-        active: activate,
-      ));
+      if (!activate) {
+        await $(_validateLastAdmin(targetUser));
+      }
+
+      return await $(
+        repository.changeStatus(id: targetUser.id, active: activate),
+      );
     });
   }
 
+  /// Nadie cambia su propio estado; el servidor también lo exige.
+  ResultTask<Unit> _validateNotSelf(AppUser actor, String targetId) =>
+      actor.id == targetId
+      ? TaskEither.left(
+          const Failure.validation(FailureCode.cannotChangeOwnStatus),
+        )
+      : TaskEither.right(unit);
+
   ResultTask<Unit> _validatePermissions(AppUser actor, AppUser target) =>
       actor.canDeactivateReactivateUser(target)
-          ? TaskEither.right(unit)
-          : TaskEither.left(
-              const Failure.unauthorized(FailureCode.noPermissionToPerformAction),
-            );
+      ? TaskEither.right(unit)
+      : TaskEither.left(
+          const Failure.unauthorized(FailureCode.noPermissionToPerformAction),
+        );
 
   ResultTask<Unit> _validateStatusChange(AppUser target, bool newState) {
     if (target.active == newState) {
       return TaskEither.left(
         Failure.validation(
-          newState ? FailureCode.userAlreadyActive : FailureCode.userAlreadyDeactivated,
+          newState
+              ? FailureCode.userAlreadyActive
+              : FailureCode.userAlreadyDeactivated,
         ),
       );
     }
     return TaskEither.right(unit);
+  }
+
+  /// Siempre debe quedar al menos un administrador activo.
+  ResultTask<Unit> _validateLastAdmin(AppUser target) {
+    if (!target.isAdmin) return TaskEither.right(unit);
+
+    return repository.countActiveAdmins().flatMap(
+      (total) => total > 1
+          ? TaskEither.right(unit)
+          : TaskEither.left(
+              const Failure.validation(FailureCode.mustHaveOneActiveAdmin),
+            ),
+    );
   }
 }
