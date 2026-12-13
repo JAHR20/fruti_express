@@ -35,6 +35,8 @@ String translateFailure(Failure failure) {
       return 'El ID de búsqueda no puede estar vacío.';
     case FailureCode.mustHaveOneActiveAdmin:
       return 'Debe existir al menos un administrador activo.';
+    case FailureCode.cannotChangeOwnStatus:
+      return 'No puedes activar ni desactivar tu propia cuenta.';
     case FailureCode.branchMustBeSpecified:
       return 'Debe especificarse la sucursal.';
     case FailureCode.branchMissingForDeliveryPerson:

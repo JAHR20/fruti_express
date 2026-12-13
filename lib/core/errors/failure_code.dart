@@ -6,6 +6,7 @@ enum FailureCode {
   // --- Validation ---
   emptySearchId,
   mustHaveOneActiveAdmin,
+  cannotChangeOwnStatus,
   branchMustBeSpecified,
   branchMissingForDeliveryPerson,
   managerProfileHasNoBranch,

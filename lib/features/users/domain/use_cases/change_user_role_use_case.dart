@@ -19,30 +19,40 @@ class ChangeUserRoleUseCase {
     String? assignedBranchId,
   }) {
     return TaskEither.Do(($) async {
+      await $(_validatePermissions(currentUser));
+
       final targetUser = await $(repository.getById(targetUserId));
 
       await $(_validateLastAdmin(targetUser, newRole));
 
       final updatedUser = await $(
         _processRoleChange(
-          editor: currentUser,
           target: targetUser,
           newRole: newRole,
           branchId: assignedBranchId,
         ),
       );
 
-      // 👇 antes: repository.update(updatedProfile)
-      return await $(repository.changeRole(
-        id: updatedUser.id,
-        newRole: updatedUser.role,
-        branchId: updatedUser.branchId,
-      ));
+      return await $(
+        repository.changeRole(
+          id: updatedUser.id,
+          newRole: updatedUser.role,
+          branchId: updatedUser.branchId,
+        ),
+      );
     });
   }
 
+  /// Solo el administrador cambia roles; el servidor también lo exige.
+  ResultTask<Unit> _validatePermissions(AppUser editor) => editor.isAdmin
+      ? TaskEither.right(unit)
+      : TaskEither.left(
+          const Failure.unauthorized(FailureCode.onlyAdminCanAssignRole),
+        );
+
+  /// Siempre debe quedar al menos un administrador activo.
   ResultTask<Unit> _validateLastAdmin(AppUser target, UserRole newRole) {
-    if (target.isAdmin && newRole != UserRole.admin) {
+    if (target.isAdmin && target.active && newRole != UserRole.admin) {
       return repository.countActiveAdmins().flatMap(
         (total) => total > 1
             ? TaskEither.right(unit)
@@ -55,40 +65,22 @@ class ChangeUserRoleUseCase {
   }
 
   ResultTask<AppUser> _processRoleChange({
-    required AppUser editor,
     required AppUser target,
     required UserRole newRole,
     String? branchId,
   }) {
     switch (newRole) {
       case UserRole.admin:
-        return _assignAdmin(editor, target);
+      case UserRole.customer:
+        return TaskEither.right(target.copyWith(role: newRole, branchId: null));
       case UserRole.manager:
-        return _assignManager(editor, target, branchId);
+        return _assignManager(target, branchId);
       case UserRole.deliveryPerson:
-        return _assignDeliveryPerson(editor, target, branchId);
-      default:
-        return _assignBasicRole(editor, target, newRole);
+        return _assignDeliveryPerson(target, branchId);
     }
   }
 
-  ResultTask<AppUser> _assignAdmin(AppUser editor, AppUser target) =>
-      editor.canMakeUserAdmin
-          ? TaskEither.right(target.copyWith(role: UserRole.admin, branchId: null))
-          : TaskEither.left(
-              const Failure.unauthorized(FailureCode.onlyAdminCanAssignRole),
-            );
-
-  ResultTask<AppUser> _assignManager(
-    AppUser editor,
-    AppUser target,
-    String? branchId,
-  ) {
-    if (!editor.canMakeUserManager) {
-      return TaskEither.left(
-        const Failure.unauthorized(FailureCode.onlyAdminCanAssignManagers),
-      );
-    }
+  ResultTask<AppUser> _assignManager(AppUser target, String? branchId) {
     if (branchId == null) {
       return TaskEither.left(
         const Failure.validation(FailureCode.branchMustBeSpecified),
@@ -108,33 +100,15 @@ class ChangeUserRoleUseCase {
         );
   }
 
-  ResultTask<AppUser> _assignDeliveryPerson(
-    AppUser editor,
-    AppUser target,
-    String? branchId,
-  ) {
+  ResultTask<AppUser> _assignDeliveryPerson(AppUser target, String? branchId) {
     if (branchId == null) {
       return TaskEither.left(
         const Failure.validation(FailureCode.branchMissingForDeliveryPerson),
       );
     }
 
-    return editor.canAssignDeliveryPersonToBranch(branchId)
-        ? TaskEither.right(
-            target.copyWith(role: UserRole.deliveryPerson, branchId: branchId),
-          )
-        : TaskEither.left(
-            const Failure.unauthorized(FailureCode.noPermissionInBranch),
-          );
+    return TaskEither.right(
+      target.copyWith(role: UserRole.deliveryPerson, branchId: branchId),
+    );
   }
-
-  ResultTask<AppUser> _assignBasicRole( // 👈 Profile → AppUser
-    AppUser editor,                     // 👈 Profile → AppUser
-    AppUser target,                     // 👈 Profile → AppUser
-    UserRole role,
-  ) => editor.isAdmin
-      ? TaskEither.right(target.copyWith(role: role, branchId: null))
-      : TaskEither.left(
-          const Failure.unauthorized(FailureCode.noPermissionToAssignRole),
-        );
 }

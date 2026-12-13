@@ -15,6 +15,9 @@ import 'package:fruti_express_jahr_admin/features/products/domain/enums/measurem
 import 'package:fruti_express_jahr_admin/features/shipping/domain/entities/shipping_config.dart';
 import 'package:fruti_express_jahr_admin/features/shipping/domain/entities/shipping_rate.dart';
 import 'package:fruti_express_jahr_admin/features/shipping/domain/enums/shipping_strategy.dart';
+import 'package:fruti_express_jahr_admin/features/users/domain/entities/app_user.dart';
+import 'package:fruti_express_jahr_admin/features/users/domain/entities/user_profile.dart';
+import 'package:fruti_express_jahr_admin/features/users/domain/enums/user_role.dart';
 
 Order buildOrder({String id = 'o1', int total = 5000}) => Order(
   id: id,
@@ -198,4 +201,26 @@ Category buildCategory({
   isActive: isActive,
   parentCategoryId: parentCategoryId,
   createdAt: DateTime(2026),
+);
+
+UserProfile buildUserProfile({String? maternalLastName}) => UserProfile(
+  id: 'u1',
+  firstName: 'Ana',
+  paternalLastName: 'Pérez',
+  maternalLastName: maternalLastName,
+);
+
+AppUser buildAppUser({
+  String id = 'u1',
+  UserRole role = UserRole.customer,
+  String? branchId,
+  bool active = true,
+}) => AppUser(
+  id: id,
+  email: '$id@correo.com',
+  role: role,
+  active: active,
+  branchId: branchId,
+  creationDate: DateTime(2026),
+  profile: buildUserProfile(),
 );

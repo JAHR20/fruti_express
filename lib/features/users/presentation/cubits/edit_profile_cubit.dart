@@ -19,6 +19,7 @@ class EditProfileCubit extends Cubit<EditProfileState> {
     required AppUser currentUser, 
     required UserProfile profileToEdit,
   }) async {
+    if (state is EditProfileSaving) return;
     emit(const EditProfileState.saving());
 
     final result = await _updateProfileUseCase

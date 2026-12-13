@@ -48,11 +48,16 @@ class UsersCubit extends Cubit<UsersState> {
        _searchUsersUseCase = searchUsersUseCase,
        super(const UsersState());
 
+  int _requestId = 0;
+  String? _deliveryBranchFilter;
+
   Future<void> loadUsers(AppUser currentUser) async {
+    final requestId = ++_requestId;
     emit(
       state.copyWith(isLoading: true, errorMessage: null, tab: UsersTab.all),
     );
     final result = await _getAllUsersUseCase.execute(currentUser).run();
+    if (isClosed || requestId != _requestId) return;
     result.fold(
       (failure) {
         emit(
@@ -74,6 +79,7 @@ class UsersCubit extends Cubit<UsersState> {
   }
 
   Future<void> loadCustomers(AppUser currentUser) async {
+    final requestId = ++_requestId;
     emit(
       state.copyWith(
         isLoading: true,
@@ -82,6 +88,7 @@ class UsersCubit extends Cubit<UsersState> {
       ),
     );
     final result = await _getCustomersUseCase.execute(currentUser).run();
+    if (isClosed || requestId != _requestId) return;
     result.fold(
       (failure) => emit(
         state.copyWith(
@@ -104,6 +111,8 @@ class UsersCubit extends Cubit<UsersState> {
     required AppUser currentUser,
     String? branchIdFilter,
   }) async {
+    final requestId = ++_requestId;
+    _deliveryBranchFilter = branchIdFilter;
     emit(
       state.copyWith(
         isLoading: true,
@@ -115,6 +124,7 @@ class UsersCubit extends Cubit<UsersState> {
       requester: currentUser,
       optionalBranchId: branchIdFilter,
     ).run();
+    if (isClosed || requestId != _requestId) return;
     result.fold(
       (failure) => emit(
         state.copyWith(
@@ -145,12 +155,16 @@ class UsersCubit extends Cubit<UsersState> {
         case UsersTab.all:
           return loadUsers(currentUser);
         case UsersTab.deliveryPersons:
-          return loadDeliveryPersons(currentUser: currentUser);
+          return loadDeliveryPersons(
+            currentUser: currentUser,
+            branchIdFilter: _deliveryBranchFilter,
+          );
         case UsersTab.customers:
           return loadCustomers(currentUser);
       }
     }
 
+    final requestId = ++_requestId;
     emit(
       state.copyWith(
         isLoading: true,
@@ -161,6 +175,7 @@ class UsersCubit extends Cubit<UsersState> {
     final result = await _searchUsersUseCase
         .execute(currentUser: currentUser, query: cleanQuery)
         .run();
+    if (isClosed || requestId != _requestId) return;
     result.fold(
       (failure) => emit(
         state.copyWith(
@@ -179,11 +194,31 @@ class UsersCubit extends Cubit<UsersState> {
     );
   }
 
+  /// Recarga lo que el usuario está viendo: la búsqueda activa o su pestaña.
+  Future<void> _reload(AppUser currentUser) {
+    if (state.searchQuery.isNotEmpty) {
+      return searchUsers(currentUser: currentUser, query: state.searchQuery);
+    }
+    switch (state.tab) {
+      case UsersTab.all:
+        return loadUsers(currentUser);
+      case UsersTab.deliveryPersons:
+        return loadDeliveryPersons(
+          currentUser: currentUser,
+          branchIdFilter: _deliveryBranchFilter,
+        );
+      case UsersTab.customers:
+        return loadCustomers(currentUser);
+    }
+  }
+
   Future<void> changeUserStatus({
     required AppUser currentUser,
     required String targetUserId,
     required bool activate,
   }) async {
+    if (state.processingUserId != null) return;
+
     emit(
       state.copyWith(
         isLoading: true,
@@ -198,19 +233,21 @@ class UsersCubit extends Cubit<UsersState> {
           activate: activate,
         )
         .run();
-    result.fold(
-      (failure) => emit(
+
+    final failure = result.getLeft().toNullable();
+    if (failure != null) {
+      emit(
         state.copyWith(
           isLoading: false,
           errorMessage: translateFailure(failure),
           processingUserId: null,
         ),
-      ),
-      (_) {
-        emit(state.copyWith(processingUserId: null));
-        loadUsers(currentUser); // Recargamos para actualizar la UI
-      },
-    );
+      );
+      return;
+    }
+
+    emit(state.copyWith(processingUserId: null));
+    await _reload(currentUser);
   }
 
   Future<void> changeRole({
@@ -219,6 +256,8 @@ class UsersCubit extends Cubit<UsersState> {
     required UserRole newRole,
     String? assignedBranchId,
   }) async {
+    if (state.processingUserId != null) return;
+
     emit(
       state.copyWith(
         isLoading: true,
@@ -234,19 +273,21 @@ class UsersCubit extends Cubit<UsersState> {
           assignedBranchId: assignedBranchId,
         )
         .run();
-    result.fold(
-      (failure) => emit(
+
+    final failure = result.getLeft().toNullable();
+    if (failure != null) {
+      emit(
         state.copyWith(
           isLoading: false,
           errorMessage: translateFailure(failure),
           processingUserId: null,
         ),
-      ),
-      (_) {
-        emit(state.copyWith(processingUserId: null));
-        loadUsers(currentUser); // Recargamos la lista
-      },
-    );
+      );
+      return;
+    }
+
+    emit(state.copyWith(processingUserId: null));
+    await _reload(currentUser);
   }
 
   Future<void> verifyBranchManager({

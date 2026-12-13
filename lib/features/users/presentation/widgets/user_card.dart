@@ -27,13 +27,16 @@ class UserCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme; 
+    final colorScheme = Theme.of(context).colorScheme;
+
+    // Solo el admin cambia roles y estados, y nunca los de su propia cuenta.
+    final canManage = currentUser.isAdmin && currentUser.id != targetUser.id;
 
     return Card(
       margin: const EdgeInsets.symmetric(vertical: 6),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
       elevation: 2,
-      color: colorScheme.surface, 
+      color: colorScheme.surface,
       child: ListTile(
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         leading: ClipRRect(
@@ -49,10 +52,10 @@ class UserCard extends StatelessWidget {
           ),
         ),
         title: Text(
-          targetUser.profile.firstName, 
+          targetUser.profile.firstName,
           style: TextStyle(
             fontWeight: FontWeight.bold,
-            color: colorScheme.onSurface, 
+            color: colorScheme.onSurface,
           ),
         ),
         subtitle: Column(
@@ -60,7 +63,7 @@ class UserCard extends StatelessWidget {
           children: [
             Text(
               targetUser.email,
-              style: TextStyle(color: colorScheme.onSurfaceVariant), 
+              style: TextStyle(color: colorScheme.onSurfaceVariant),
             ),
             const SizedBox(height: 4),
             RoleBadge(role: targetUser.role),
@@ -73,32 +76,32 @@ class UserCard extends StatelessWidget {
                 child: Center(
                   child: CircularProgressIndicator(
                     strokeWidth: 3,
-                    color: colorScheme.secondary, 
+                    color: colorScheme.secondary,
                   ),
                 ),
               )
-            : Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  if (currentUser.isAdmin)
-                    Switch(
-                      activeTrackColor:colorScheme.primaryFixedDim ,
-                      value: targetUser.active,
-                      activeThumbColor: colorScheme.primary, 
-                      onChanged: onStatusChanged,
-                    ),
-                  PopupMenuButton<UserRole>(
-                    icon: Icon(
-                      Icons.shield_outlined,
-                      size: 30,
-                      color: colorScheme.secondaryContainer, 
-                    ),
-                    tooltip: 'Cambiar Rol',
-                    onSelected: (UserRole newRole) async {
-                      if (newRole == UserRole.manager ||
-                          newRole == UserRole.deliveryPerson) {
-                        final String? selectedBranchId =
-                            await showDialog<String>(
+            : canManage
+                ? Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Switch(
+                        activeTrackColor: colorScheme.primaryFixedDim,
+                        value: targetUser.active,
+                        activeThumbColor: colorScheme.primary,
+                        onChanged: onStatusChanged,
+                      ),
+                      PopupMenuButton<UserRole>(
+                        icon: Icon(
+                          Icons.shield_outlined,
+                          size: 30,
+                          color: colorScheme.secondaryContainer,
+                        ),
+                        tooltip: 'Cambiar Rol',
+                        onSelected: (UserRole newRole) async {
+                          if (newRole == UserRole.manager ||
+                              newRole == UserRole.deliveryPerson) {
+                            final String? selectedBranchId =
+                                await showDialog<String>(
                               context: context,
                               barrierDismissible: false,
                               builder: (context) => BranchDialog(
@@ -108,54 +111,36 @@ class UserCard extends StatelessWidget {
                               ),
                             );
 
-                        if (selectedBranchId == null) return;
-                        if (!context.mounted) return;
-                        
-                        if (newRole == UserRole.deliveryPerson &&
-                            !currentUser.canAssignDeliveryPersonToBranch(
-                              selectedBranchId,
-                            )) {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: Text(
-                                'Solo puedes asignar repartidores en tu propia sucursal.',
-                                style: TextStyle(color: colorScheme.onError),
-                              ),
-                              backgroundColor: colorScheme.error, 
-                            ),
-                          );
-                          return;
-                        }
+                            if (selectedBranchId == null) return;
+                            if (!context.mounted) return;
 
-                        onRoleChanged(newRole, selectedBranchId);
-                      } else {
-                        onRoleChanged(newRole, null);
-                      }
-                    },
-                    itemBuilder: (BuildContext context) => [
-                      if (currentUser.isAdmin) ...[
-                        const PopupMenuItem(
-                          value: UserRole.admin,
-                          child: Text('Hacer Admin'),
-                        ),
-                        const PopupMenuItem(
-                          value: UserRole.manager,
-                          child: Text('Hacer Encargado'),
-                        ),
-                      ],
-                      if (currentUser.isAdmin || currentUser.isManager)
-                        const PopupMenuItem(
-                          value: UserRole.deliveryPerson,
-                          child: Text('Asignar Repartidor'),
-                        ),
-                      const PopupMenuItem(
-                        value: UserRole.customer,
-                        child: Text('Cambiar a Cliente'),
+                            onRoleChanged(newRole, selectedBranchId);
+                          } else {
+                            onRoleChanged(newRole, null);
+                          }
+                        },
+                        itemBuilder: (BuildContext context) => const [
+                          PopupMenuItem(
+                            value: UserRole.admin,
+                            child: Text('Hacer Admin'),
+                          ),
+                          PopupMenuItem(
+                            value: UserRole.manager,
+                            child: Text('Hacer Encargado'),
+                          ),
+                          PopupMenuItem(
+                            value: UserRole.deliveryPerson,
+                            child: Text('Asignar Repartidor'),
+                          ),
+                          PopupMenuItem(
+                            value: UserRole.customer,
+                            child: Text('Cambiar a Cliente'),
+                          ),
+                        ],
                       ),
                     ],
-                  ),
-                ],
-              ),
+                  )
+                : null,
       ),
     );
   }
