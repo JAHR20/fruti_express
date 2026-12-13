@@ -15,10 +15,7 @@ void main() {
       StackTrace.empty,
     );
 
-    expect(
-      failure,
-      const Failure.unauthorized(FailureCode.accountDeactivated),
-    );
+    expect(failure, const Failure.unauthorized(FailureCode.accountDeactivated));
   });
 
   test('las credenciales incorrectas siguen igual', () {
@@ -31,6 +28,18 @@ void main() {
       failure,
       const Failure.unauthorized(FailureCode.invalidLoginCredentials),
     );
+  });
+
+  test('un pedido de una cuenta desactivada tiene su mensaje', () {
+    final failure = handler.handleException(
+      const PostgrestException(
+        message: 'Tu cuenta está desactivada.',
+        code: 'P0001',
+      ),
+      StackTrace.empty,
+    );
+
+    expect(failure, const Failure.unauthorized(FailureCode.accountDeactivated));
   });
 
   test('otros errores de autenticación conservan el detalle', () {
