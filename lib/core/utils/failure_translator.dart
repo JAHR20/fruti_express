@@ -37,6 +37,8 @@ String translateFailure(Failure failure) {
       return 'Debe existir al menos un administrador activo.';
     case FailureCode.cannotChangeOwnStatus:
       return 'No puedes activar ni desactivar tu propia cuenta.';
+    case FailureCode.accountDeactivated:
+      return 'Tu cuenta está desactivada. Contacta a la tienda.';
     case FailureCode.branchMustBeSpecified:
       return 'Debe especificarse la sucursal.';
     case FailureCode.branchMissingForDeliveryPerson:

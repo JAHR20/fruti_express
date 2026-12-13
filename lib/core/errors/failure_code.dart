@@ -7,6 +7,7 @@ enum FailureCode {
   emptySearchId,
   mustHaveOneActiveAdmin,
   cannotChangeOwnStatus,
+  accountDeactivated,
   branchMustBeSpecified,
   branchMissingForDeliveryPerson,
   managerProfileHasNoBranch,

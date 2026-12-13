@@ -12,6 +12,9 @@ mixin SupabaseHandleException {
   Failure handleException(Object error, StackTrace stackTrace) {
     if (error is Failure) return error;
     if (error is AuthException) {
+      if (error.message.toLowerCase().contains('banned')) {
+        return const Failure.unauthorized(FailureCode.accountDeactivated);
+      }
       return switch (error.message) {
         'Invalid login credentials' => const Failure.unauthorized(
           FailureCode.invalidLoginCredentials,
