@@ -89,6 +89,10 @@ mixin SupabaseHandleException {
         msg.contains('no esta autenticado')) {
       return const Failure.unauthorized(FailureCode.accessDenied);
     }
+    if (msg.contains('cuenta está desactivada') ||
+        msg.contains('cuenta esta desactivada')) {
+      return const Failure.unauthorized(FailureCode.accountDeactivated);
+    }
     if (msg.contains('esta sucursal no es la tuya')) {
       return const Failure.unauthorized(FailureCode.noPermissionInBranch);
     }
