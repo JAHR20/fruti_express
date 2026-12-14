@@ -36,12 +36,20 @@ class PromoBannerCubit extends Cubit<PromoBannerState> {
        _deletePromoBannerUseCase = deleteBanner,
        super(const PromoBannerState());
 
-  Future<void> loadActiveBanners() async { 
+  /// Identifica la última carga pedida; las respuestas anteriores se ignoran.
+  int _loadId = 0;
+
+  /// Valor de `processingBannerId` mientras se crea un banner nuevo.
+  static const _newBannerId = 'new';
+
+  Future<void> loadActiveBanners() async {
+    final loadId = ++_loadId;
     emit(
       state.copyWith(isLoading: true, errorMessage: null, operationError: null),
     );
 
     final result = await _getActivePromoBannersUseCase.execute().run();
+    if (isClosed || loadId != _loadId) return;
 
     result.fold(
       (failure) {
@@ -62,6 +70,7 @@ class PromoBannerCubit extends Cubit<PromoBannerState> {
   }
 
   Future<void> loadAllBanners({required AppUser currentUser}) async {
+    final loadId = ++_loadId;
     emit(
       state.copyWith(isLoading: true, errorMessage: null, operationError: null),
     );
@@ -69,6 +78,7 @@ class PromoBannerCubit extends Cubit<PromoBannerState> {
     final result = await _getAllPromoBannersUseCase
         .execute(currentUser: currentUser)
         .run();
+    if (isClosed || loadId != _loadId) return;
 
     result.fold(
       (failure) {
@@ -88,12 +98,20 @@ class PromoBannerCubit extends Cubit<PromoBannerState> {
     );
   }
 
-  Future<void> createBanner({ 
+  Future<void> createBanner({
     required AppUser currentUser,
     required PromoBanner banner,
-    File? imageFile, 
+    File? imageFile,
   }) async {
-    emit(state.copyWith(operationError: null, isOperationSuccessful: false));
+    if (state.processingBannerId != null) return;
+
+    emit(
+      state.copyWith(
+        processingBannerId: _newBannerId,
+        operationError: null,
+        isOperationSuccessful: false,
+      ),
+    );
 
     final result = await _createPromoBannerUseCase
         .execute(
@@ -103,27 +121,35 @@ class PromoBannerCubit extends Cubit<PromoBannerState> {
         )
         .run();
 
-    result.fold(
-      (failure) {
-        emit(
-          state.copyWith(
-            operationError: translateFailure(failure),
-            isOperationSuccessful: false,
-          ),
-        );
-      },
-      (_) {
-        emit(state.copyWith(operationError: null, isOperationSuccessful: true));
-        loadAllBanners(currentUser: currentUser); 
-      },
+    final failure = result.getLeft().toNullable();
+    if (failure != null) {
+      emit(
+        state.copyWith(
+          processingBannerId: null,
+          operationError: translateFailure(failure),
+          isOperationSuccessful: false,
+        ),
+      );
+      return;
+    }
+
+    emit(
+      state.copyWith(
+        processingBannerId: null,
+        operationError: null,
+        isOperationSuccessful: true,
+      ),
     );
+    await loadAllBanners(currentUser: currentUser);
   }
 
-  Future<void> updateBanner({ 
+  Future<void> updateBanner({
     required AppUser currentUser,
     required PromoBanner banner,
     File? imageFile,
   }) async {
+    if (state.processingBannerId != null) return;
+
     emit(
       state.copyWith(
         processingBannerId: banner.id,
@@ -150,7 +176,7 @@ class PromoBannerCubit extends Cubit<PromoBannerState> {
           ),
         );
       },
-      (updatedBanner) { 
+      (updatedBanner) {
         final newBanners = state.banners.map((currentBanner) {
           if (currentBanner.id == updatedBanner.id) {
             return updatedBanner;
@@ -170,11 +196,13 @@ class PromoBannerCubit extends Cubit<PromoBannerState> {
     );
   }
 
-  Future<void> changeBannerStatus({ 
+  Future<void> changeBannerStatus({
     required AppUser currentUser,
     required String id,
-    required bool isActive, 
+    required bool isActive,
   }) async {
+    if (state.processingBannerId != null) return;
+
     emit(
       state.copyWith(
         processingBannerId: id,
@@ -200,7 +228,7 @@ class PromoBannerCubit extends Cubit<PromoBannerState> {
       (_) {
         final newBanners = state.banners.map((banner) {
           if (banner.id == id) {
-            return banner.copyWith(isActive: isActive); 
+            return banner.copyWith(isActive: isActive);
           }
           return banner;
         }).toList();
@@ -217,10 +245,12 @@ class PromoBannerCubit extends Cubit<PromoBannerState> {
     );
   }
 
-  Future<void> deleteBanner({ 
+  Future<void> deleteBanner({
     required AppUser currentUser,
     required String id,
   }) async {
+    if (state.processingBannerId != null) return;
+
     emit(
       state.copyWith(
         processingBannerId: id,
@@ -260,7 +290,7 @@ class PromoBannerCubit extends Cubit<PromoBannerState> {
     );
   }
 
-  void clearOperationResult() { 
+  void clearOperationResult() {
     emit(state.copyWith(operationError: null, isOperationSuccessful: false));
   }
 }
