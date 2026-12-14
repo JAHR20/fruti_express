@@ -1,5 +1,6 @@
 import 'package:fruti_express_jahr_admin/features/addresses/data/datasources/address_remote_datasource.dart';
 import 'package:fruti_express_jahr_admin/features/addresses/domain/repositories/address_repository.dart';
+import 'package:fruti_express_jahr_admin/features/banners/domain/repositories/promo_banner_repository.dart';
 import 'package:fruti_express_jahr_admin/features/branches/data/datasources/branch_remote_datasource.dart';
 import 'package:fruti_express_jahr_admin/features/branches/domain/repositories/branch_repository.dart';
 import 'package:fruti_express_jahr_admin/features/categories/data/datasources/category_remote_datasource.dart';
@@ -54,6 +55,9 @@ class MockCategoryRemoteDataSource extends Mock
 class MockUserRepository extends Mock implements UserRepository {}
 
 class MockUserRemoteDatasource extends Mock implements UserRemoteDatasource {}
+
+class MockPromoBannerRepository extends Mock
+    implements PromoBannerRepository {}
 
 SupabaseClient buildMockSupabaseClient() {
   final client = MockSupabaseClient();
