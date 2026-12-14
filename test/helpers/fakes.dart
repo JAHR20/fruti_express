@@ -1,6 +1,7 @@
 import 'package:fruti_express_jahr_admin/core/enums/delivery_method.dart';
 import 'package:fruti_express_jahr_admin/core/enums/payment_method_type.dart';
 import 'package:fruti_express_jahr_admin/features/addresses/domain/entities/address.dart';
+import 'package:fruti_express_jahr_admin/features/banners/domain/entities/promo_banner.dart';
 import 'package:fruti_express_jahr_admin/features/branches/domain/entities/branch.dart';
 import 'package:fruti_express_jahr_admin/features/cart/domain/entities/cart_item.dart';
 import 'package:fruti_express_jahr_admin/features/categories/domain/entities/category.dart';
@@ -224,3 +225,17 @@ AppUser buildAppUser({
   creationDate: DateTime(2026),
   profile: buildUserProfile(),
 );
+
+PromoBanner buildPromoBanner({bool isActive = true, String? imageUrl}) =>
+    PromoBanner(
+      id: 'pb1',
+      title: 'Verano',
+      discount: '20%',
+      subtitle: 'En frutas',
+      startColor: '#0C700F',
+      endColor: '#16A34A',
+      imageUrl: imageUrl,
+      isActive: isActive,
+      sortOrder: 1,
+      createdAt: DateTime(2026),
+    );
