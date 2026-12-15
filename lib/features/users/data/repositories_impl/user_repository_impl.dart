@@ -9,7 +9,9 @@ import 'package:fruti_express_jahr_admin/core/types/result.dart';
 import 'package:fruti_express_jahr_admin/features/users/data/datasources/user_remote_datasource.dart'; // 🌟 Traducido
 import 'package:fruti_express_jahr_admin/features/users/domain/enums/user_role.dart';
 
-class UserRepositoryImpl with SupabaseHandleException implements UserRepository {
+class UserRepositoryImpl
+    with SupabaseHandleException
+    implements UserRepository {
   final UserRemoteDatasource remoteDatasource;
 
   UserRepositoryImpl(this.remoteDatasource);
@@ -69,9 +71,7 @@ class UserRepositoryImpl with SupabaseHandleException implements UserRepository 
   }
 
   @override
-  ResultTask<List<AppUser>> getCustomersWhoBoughtInBranch(
-    String branchId,
-  ) {
+  ResultTask<List<AppUser>> getCustomersWhoBoughtInBranch(String branchId) {
     return TaskEither.tryCatch(() async {
       final models = await remoteDatasource.getByBranch(branchId);
       return models.map((m) => m.toEntity()).toList();
@@ -81,7 +81,7 @@ class UserRepositoryImpl with SupabaseHandleException implements UserRepository 
   @override
   ResultTask<UserProfile> update(UserProfile profile) {
     return TaskEither.tryCatch(() async {
-      final model = UserProfileModel.fromDomain(profile); 
+      final model = UserProfileModel.fromDomain(profile);
       final updated = await remoteDatasource.updateProfile(model);
       return updated.toEntity();
     }, handleException);
@@ -90,11 +90,19 @@ class UserRepositoryImpl with SupabaseHandleException implements UserRepository 
   @override
   ResultTask<AppUser> changeStatus({required String id, required bool active}) {
     return TaskEither.tryCatch(() async {
-      final model = await remoteDatasource.changeStatus(
-        id: id,
-        active: active,
-      );
+      final model = await remoteDatasource.changeStatus(id: id, active: active);
       return model.toEntity();
+    }, handleException);
+  }
+
+  @override
+  ResultTask<Unit> deactivateCustomer({
+    required String id,
+    required String reason,
+  }) {
+    return TaskEither.tryCatch(() async {
+      await remoteDatasource.deactivateCustomer(id: id, reason: reason);
+      return unit;
     }, handleException);
   }
 
@@ -108,7 +116,7 @@ class UserRepositoryImpl with SupabaseHandleException implements UserRepository 
       final model = await remoteDatasource.changeRole(
         id: id,
         role: newRole.name,
-        branchId: branchId
+        branchId: branchId,
       );
       return model.toEntity();
     }, handleException);

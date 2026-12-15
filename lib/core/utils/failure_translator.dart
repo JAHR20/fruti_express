@@ -45,6 +45,12 @@ String translateFailure(Failure failure) {
       return 'Falta la sucursal para el repartidor.';
     case FailureCode.managerProfileHasNoBranch:
       return 'Tu perfil de encargado no tiene una sucursal asignada.';
+    case FailureCode.customerHasNoOrdersInBranch:
+      return 'Este cliente no tiene pedidos en tu sucursal.';
+    case FailureCode.deactivationReasonRequired:
+      return 'Debes indicar el motivo de la desactivación.';
+    case FailureCode.targetUserNotCustomer:
+      return 'El usuario seleccionado no es un cliente.';
 
     case FailureCode.onlyAdminCanAssignRole:
       return 'Solo un admin puede asignar este rol.';

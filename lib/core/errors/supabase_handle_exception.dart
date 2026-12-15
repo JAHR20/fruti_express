@@ -84,6 +84,29 @@ mixin SupabaseHandleException {
   Failure _parseRpcError(String message) {
     final msg = message.toLowerCase();
 
+    // --- Desactivar clientes ---
+    if (msg.contains('solo un encargado puede desactivar')) {
+      return const Failure.unauthorized(
+        FailureCode.noPermissionToPerformAction,
+      );
+    }
+    if (msg.contains('perfil de encargado no tiene sucursal')) {
+      return const Failure.validation(FailureCode.managerProfileHasNoBranch);
+    }
+    if (msg.contains('indicar el motivo')) {
+      return const Failure.validation(FailureCode.deactivationReasonRequired);
+    }
+    if (msg.contains('no es un cliente')) {
+      return const Failure.validation(FailureCode.targetUserNotCustomer);
+    }
+    if (msg.contains('cliente ya está desactivado') ||
+        msg.contains('cliente ya esta desactivado')) {
+      return const Failure.validation(FailureCode.userAlreadyDeactivated);
+    }
+    if (msg.contains('no tiene pedidos en tu sucursal')) {
+      return const Failure.validation(FailureCode.customerHasNoOrdersInBranch);
+    }
+
     // --- Sesión y permisos ---
     if (msg.contains('no está autenticado') ||
         msg.contains('no esta autenticado')) {

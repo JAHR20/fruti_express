@@ -1,3 +1,4 @@
+import 'package:fruti_express_jahr_admin/features/users/domain/use_cases/deactivate_customer_use_case.dart';
 import 'package:fruti_express_jahr_admin/features/users/presentation/cubits/edit_profile_cubit.dart';
 import 'package:fruti_express_jahr_admin/features/users/presentation/cubits/users_cubit.dart';
 import 'package:get_it/get_it.dart';
@@ -27,14 +28,13 @@ void initUsers(GetIt sl) {
   sl.registerLazySingleton(() => UpdateProfileUseCase(sl()));
   sl.registerLazySingleton(() => ChangeUserRoleUseCase(sl()));
   sl.registerLazySingleton(() => ChangeUserStatusUseCase(sl()));
+  sl.registerLazySingleton(() => DeactivateCustomerUseCase(sl()));
 
   sl.registerLazySingleton(() => ManagerExistsInBranchUseCase(sl()));
   sl.registerLazySingleton(() => CountActiveAdminsUseCase(sl()));
 
   // --- REPOSITORIO ---
-  sl.registerLazySingleton<UserRepository>(
-    () => UserRepositoryImpl(sl()),
-  );
+  sl.registerLazySingleton<UserRepository>(() => UserRepositoryImpl(sl()));
 
   // --- DATA SOURCES ---
   sl.registerLazySingleton<UserRemoteDatasource>(
@@ -53,12 +53,11 @@ void initUsers(GetIt sl) {
       getDeliveryPersonsUseCase: sl(),
       getUserByIdUseCase: sl(),
       getAllUsersUseCase: sl(),
+      deactivateCustomerUseCase: sl(),
     ),
   );
 
   sl.registerFactory<EditProfileCubit>(
-    () => EditProfileCubit(
-      updateProfileUseCase: sl(),
-    ),
+    () => EditProfileCubit(updateProfileUseCase: sl()),
   );
 }

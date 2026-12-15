@@ -4,6 +4,7 @@ import 'package:fruti_express_jahr_admin/core/errors/failures.dart';
 import 'package:fruti_express_jahr_admin/core/utils/failure_translator.dart';
 import 'package:fruti_express_jahr_admin/features/users/domain/entities/app_user.dart';
 import 'package:fruti_express_jahr_admin/features/users/domain/enums/user_role.dart';
+import 'package:fruti_express_jahr_admin/features/users/domain/use_cases/deactivate_customer_use_case.dart';
 import 'package:fruti_express_jahr_admin/features/users/domain/use_cases/search_users_use_case.dart';
 import 'package:fruti_express_jahr_admin/features/users/domain/use_cases/change_user_status_use_case.dart';
 import 'package:fruti_express_jahr_admin/features/users/domain/use_cases/change_user_role_use_case.dart';
@@ -25,6 +26,7 @@ class UsersCubit extends Cubit<UsersState> {
   final GetCustomersUseCase _getCustomersUseCase;
   final GetDeliveryPersonsUseCase _getDeliveryPersonsUseCase;
   final GetUserByIdUseCase _getUserByIdUseCase;
+  final DeactivateCustomerUseCase _deactivateCustomerUseCase;
   final GetAllUsersUseCase _getAllUsersUseCase;
 
   UsersCubit({
@@ -37,7 +39,9 @@ class UsersCubit extends Cubit<UsersState> {
     required GetDeliveryPersonsUseCase getDeliveryPersonsUseCase,
     required GetUserByIdUseCase getUserByIdUseCase,
     required GetAllUsersUseCase getAllUsersUseCase,
+    required DeactivateCustomerUseCase deactivateCustomerUseCase,
   }) : _getAllUsersUseCase = getAllUsersUseCase,
+       _deactivateCustomerUseCase = deactivateCustomerUseCase,
        _getUserByIdUseCase = getUserByIdUseCase,
        _getDeliveryPersonsUseCase = getDeliveryPersonsUseCase,
        _getCustomersUseCase = getCustomersUseCase,
@@ -232,6 +236,40 @@ class UsersCubit extends Cubit<UsersState> {
           targetUserId: targetUserId,
           activate: activate,
         )
+        .run();
+
+    final failure = result.getLeft().toNullable();
+    if (failure != null) {
+      emit(
+        state.copyWith(
+          isLoading: false,
+          errorMessage: translateFailure(failure),
+          processingUserId: null,
+        ),
+      );
+      return;
+    }
+
+    emit(state.copyWith(processingUserId: null));
+    await _reload(currentUser);
+  }
+
+  Future<void> deactivateCustomer({
+    required AppUser currentUser,
+    required AppUser target,
+    required String reason,
+  }) async {
+    if (state.processingUserId != null) return;
+
+    emit(
+      state.copyWith(
+        isLoading: true,
+        errorMessage: null,
+        processingUserId: target.id,
+      ),
+    );
+    final result = await _deactivateCustomerUseCase
+        .execute(currentUser: currentUser, target: target, reason: reason)
         .run();
 
     final failure = result.getLeft().toNullable();

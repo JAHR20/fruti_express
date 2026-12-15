@@ -49,7 +49,6 @@ void main() {
     'gestionar el inventario': (u) => u.canManageInventory,
     'gestionar los pedidos': (u) => u.canManageOrders,
     'gestionar los usuarios': (u) => u.canManageUsers,
-    'reactivar usuarios': (u) => u.canReactivateUser,
   };
   staffOnly.forEach((name, check) {
     test('solo el personal puede $name', () {
@@ -57,6 +56,51 @@ void main() {
         expect(
           check(userOf(role)),
           role == UserRole.admin || role == UserRole.manager,
+          reason: '$role',
+        );
+      }
+    });
+  });
+
+  test('solo el admin puede reactivar usuarios', () {
+    for (final role in UserRole.values) {
+      expect(
+        userOf(role).canReactivateUser,
+        role == UserRole.admin,
+        reason: '$role',
+      );
+    }
+  });
+
+  group('canDeactivateCustomer', () {
+    test('el encargado puede con un cliente', () {
+      expect(
+        userOf(
+          UserRole.manager,
+        ).canDeactivateCustomer(userOf(UserRole.customer)),
+        isTrue,
+      );
+    });
+
+    test('el encargado no puede con otros roles', () {
+      final manager = userOf(UserRole.manager);
+
+      for (final role in UserRole.values.where((r) => r != UserRole.customer)) {
+        expect(
+          manager.canDeactivateCustomer(userOf(role)),
+          isFalse,
+          reason: '$role',
+        );
+      }
+    });
+
+    test('nadie más puede, ni siquiera con un cliente', () {
+      final customer = userOf(UserRole.customer);
+
+      for (final role in UserRole.values.where((r) => r != UserRole.manager)) {
+        expect(
+          userOf(role).canDeactivateCustomer(customer),
+          isFalse,
           reason: '$role',
         );
       }

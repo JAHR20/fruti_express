@@ -1,4 +1,3 @@
-
 import 'package:fruti_express_jahr_admin/features/users/domain/entities/app_user.dart';
 import 'package:fruti_express_jahr_admin/features/users/domain/enums/user_role.dart';
 
@@ -29,17 +28,19 @@ extension UserPermissions on AppUser {
   // Actions
   bool canDeactivateReactivateUser(AppUser target) {
     if (isAdmin) return true;
-    if (isManager &&
-        target.isDeliveryPerson &&
-        branchId == target.branchId) {
+    if (isManager && target.isDeliveryPerson && branchId == target.branchId) {
       return true;
     }
     return false;
   }
 
-  bool get canReactivateUser => isAdmin || isManager;
+  /// El encargado solo desactiva clientes; que el cliente tenga pedidos en su
+  /// sucursal lo valida el servidor.
+  bool canDeactivateCustomer(AppUser target) => isManager && target.isCustomer;
 
- bool canAssignDeliveryPersonToBranch(String targetBranchId) => isAdmin;
+    bool get canReactivateUser => isAdmin;
+
+  bool canAssignDeliveryPersonToBranch(String targetBranchId) => isAdmin;
 
   bool get canMakeUserDeliveryPerson => isAdmin;
 
