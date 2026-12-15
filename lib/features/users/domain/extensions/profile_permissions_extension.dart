@@ -22,7 +22,7 @@ extension UserPermissions on AppUser {
 
   bool get canManageUsers => isStaff;
 
-  bool get canManageBanners => isStaff;
+  bool get canManageBanners => isAdmin;
 
   bool get canCreateBranch => isAdmin;
 

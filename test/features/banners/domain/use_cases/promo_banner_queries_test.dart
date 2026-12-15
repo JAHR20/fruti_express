@@ -36,8 +36,8 @@ void main() {
     expect(result.toNullable(), banners);
   });
 
-  test('el cliente y el repartidor no pueden pedir todos', () async {
-    for (final role in [UserRole.customer, UserRole.deliveryPerson]) {
+  test('quien no es admin no puede pedir todos', () async {
+    for (final role in [UserRole.manager, UserRole.customer, UserRole.deliveryPerson]) {
       final result = await GetAllPromoBannersUseCase(repository)
           .execute(currentUser: buildUserWithRole(role))
           .run();

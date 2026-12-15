@@ -19,7 +19,7 @@ class CreatePromoBannerUseCase {
   }) {
     return TaskEither.Do(($) async {
       // 1. Validar permisos
-      if (!currentUser.isStaff) {
+      if (!currentUser.canManageBanners) {
         return await $(TaskEither.left(
           const Failure.unauthorized(FailureCode.permissionDenied),
         ));
