@@ -150,9 +150,28 @@ class UserCard extends StatelessWidget {
                 ],
               )
             : canDeactivateCustomer
-            ? IconButton(
-                icon: Icon(Icons.block, color: colorScheme.error),
-                tooltip: 'Desactivar cliente',
+            ? OutlinedButton.icon(
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: colorScheme.error,
+                  backgroundColor: colorScheme.errorContainer.withValues(
+                    alpha: 0.25,
+                  ),
+                  side: BorderSide(
+                    color: colorScheme.error.withValues(alpha: 0.6),
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  padding: const EdgeInsets.symmetric(horizontal: 10),
+                  minimumSize: const Size(0, 34),
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  visualDensity: VisualDensity.compact,
+                ),
+                icon: const Icon(Icons.block, size: 16),
+                label: const Text(
+                  'Desactivar',
+                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+                ),
                 onPressed: () async {
                   final reason = await showDialog<String>(
                     context: context,
@@ -163,6 +182,8 @@ class UserCard extends StatelessWidget {
                   onDeactivateCustomer(reason);
                 },
               )
+            : !targetUser.active
+            ? Text('Desactivado', style: TextStyle(color: colorScheme.error))
             : null,
       ),
     );
