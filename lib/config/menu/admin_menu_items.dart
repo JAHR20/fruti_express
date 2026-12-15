@@ -55,7 +55,7 @@ final menuAdminItems = <AdminMenuItem>[
     path: UserRoutes.adminUsersPath,
     iconSelected: Icons.people,
     iconUnselected: Icons.people_outline,
-    hasPermission: (user) => user.canMakeUserManager,
+    hasPermission: (user) => user.canManageUsers,
   ),
   AdminMenuItem(
     title: 'Categorías',
