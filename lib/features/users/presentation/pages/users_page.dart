@@ -164,7 +164,8 @@ class _UsersPageState extends State<UsersPage> {
                               targetUser: targetUser,
                               currentUser: widget.currentUser,
                               branchCubit: context.read<BranchCubit>(),
-                              isProcessing: state.processingUserId == targetUser.id,
+                              isProcessing:
+                                  state.processingUserId == targetUser.id,
                               onStatusChanged: (newStatus) {
                                 context.read<UsersCubit>().changeUserStatus(
                                   currentUser: widget.currentUser,
@@ -178,6 +179,13 @@ class _UsersPageState extends State<UsersPage> {
                                   targetUserId: targetUser.id,
                                   newRole: newRole,
                                   assignedBranchId: branchId,
+                                );
+                              },
+                              onDeactivateCustomer: (reason) {
+                                context.read<UsersCubit>().deactivateCustomer(
+                                  currentUser: widget.currentUser,
+                                  target: targetUser,
+                                  reason: reason,
                                 );
                               },
                             );

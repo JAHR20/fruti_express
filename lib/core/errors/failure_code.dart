@@ -11,6 +11,9 @@ enum FailureCode {
   branchMustBeSpecified,
   branchMissingForDeliveryPerson,
   managerProfileHasNoBranch,
+  customerHasNoOrdersInBranch,
+  deactivationReasonRequired,
+  targetUserNotCustomer,
 
   // --- Unauthorized (Permisos) ---
   onlyAdminCanAssignRole,

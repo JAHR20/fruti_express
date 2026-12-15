@@ -17,6 +17,10 @@ class UserRemoteDatasourceImpl implements UserRemoteDatasource {
   static const String _colBranchId = 'branch_id';
   static const String _colIsActive = 'is_active';
   static const String _colFirstName = 'first_name';
+  static const String _deactivateCustomer = 'deactivate_customer';
+  static const String _paramUserId = 'p_user_id';
+  static const String _paramReason = 'p_reason';
+  static const String _branchCustomersRpc = 'get_branch_customers';
 
   UserRemoteDatasourceImpl(this.supabase);
 
@@ -149,14 +153,21 @@ class UserRemoteDatasourceImpl implements UserRemoteDatasource {
 
   @override
   Future<List<AppUserModel>> getByBranch(String branchId) async {
-    final response = await supabase
-        .from(_tableName)
-        .select(_joinSelect)
-        .eq(_colBranchId, branchId)
-        .eq(_colRole, UserRole.customer.name);
+    final response = await supabase.rpc(_branchCustomersRpc);
 
     return (response as List)
-        .map((json) => AppUserModel.fromJson(json))
+        .map((json) => AppUserModel.fromJson(json as Map<String, dynamic>))
         .toList();
+  }
+
+  @override
+  Future<void> deactivateCustomer({
+    required String id,
+    required String reason,
+  }) async {
+    await supabase.rpc(
+      _deactivateCustomer,
+      params: {_paramUserId: id, _paramReason: reason},
+    );
   }
 }

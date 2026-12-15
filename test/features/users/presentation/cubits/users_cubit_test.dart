@@ -2,12 +2,14 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart';
+import 'package:fruti_express_jahr_admin/core/errors/failure_code.dart';
 import 'package:fruti_express_jahr_admin/core/errors/failures.dart';
 import 'package:fruti_express_jahr_admin/features/users/domain/entities/app_user.dart';
 import 'package:fruti_express_jahr_admin/features/users/domain/enums/user_role.dart';
 import 'package:fruti_express_jahr_admin/features/users/domain/use_cases/change_user_role_use_case.dart';
 import 'package:fruti_express_jahr_admin/features/users/domain/use_cases/change_user_status_use_case.dart';
 import 'package:fruti_express_jahr_admin/features/users/domain/use_cases/count_active_admins_use_case.dart';
+import 'package:fruti_express_jahr_admin/features/users/domain/use_cases/deactivate_customer_use_case.dart';
 import 'package:fruti_express_jahr_admin/features/users/domain/use_cases/get_all_users_use_case.dart';
 import 'package:fruti_express_jahr_admin/features/users/domain/use_cases/get_customers_use_case.dart';
 import 'package:fruti_express_jahr_admin/features/users/domain/use_cases/get_delivery_persons_use_case.dart';
@@ -51,6 +53,7 @@ void main() {
       getDeliveryPersonsUseCase: GetDeliveryPersonsUseCase(repository),
       getUserByIdUseCase: GetUserByIdUseCase(repository),
       getAllUsersUseCase: GetAllUsersUseCase(repository),
+      deactivateCustomerUseCase: DeactivateCustomerUseCase(repository),
     );
     when(repository.getAll).thenReturn(TaskEither.right([customer]));
     when(() => repository.getById('c1')).thenReturn(TaskEither.right(customer));
@@ -67,6 +70,10 @@ void main() {
     when(
       () => repository.getCustomersWhoBoughtInBranch('b1'),
     ).thenReturn(TaskEither.right([customer]));
+    when(
+      () =>
+          repository.deactivateCustomer(id: 'c1', reason: 'Cancela sin avisar'),
+    ).thenReturn(TaskEither.right(unit));
   });
 
   tearDown(() => cubit.close());
@@ -203,6 +210,100 @@ void main() {
       await Future.wait([firstTap, secondTap]);
 
       verify(() => repository.changeStatus(id: 'c1', active: false)).called(1);
+    });
+  });
+
+  group('desactivar cliente', () {
+    test('el encargado desactiva y recarga la pestaña de clientes', () async {
+      await cubit.loadCustomers(manager);
+
+      await cubit.deactivateCustomer(
+        currentUser: manager,
+        target: customer,
+        reason: 'Cancela sin avisar',
+      );
+
+      expect(cubit.state.errorMessage, isNull);
+      expect(cubit.state.processingUserId, isNull);
+      expect(cubit.state.tab, UsersTab.customers);
+      verify(
+        () => repository.deactivateCustomer(
+          id: 'c1',
+          reason: 'Cancela sin avisar',
+        ),
+      ).called(1);
+      verify(() => repository.getCustomersWhoBoughtInBranch('b1')).called(2);
+    });
+
+    test('muestra el error del servidor y no recarga', () async {
+      when(
+        () => repository.deactivateCustomer(
+          id: 'c1',
+          reason: 'Cancela sin avisar',
+        ),
+      ).thenReturn(
+        TaskEither.left(
+          const Failure.validation(FailureCode.customerHasNoOrdersInBranch),
+        ),
+      );
+      await cubit.loadCustomers(manager);
+
+      await cubit.deactivateCustomer(
+        currentUser: manager,
+        target: customer,
+        reason: 'Cancela sin avisar',
+      );
+
+      expect(cubit.state.errorMessage, isNotNull);
+      expect(cubit.state.processingUserId, isNull);
+      expect(cubit.state.isLoading, isFalse);
+      verify(() => repository.getCustomersWhoBoughtInBranch('b1')).called(1);
+    });
+
+    test('quien no es encargado no puede desactivar clientes', () async {
+      await cubit.deactivateCustomer(
+        currentUser: admin,
+        target: customer,
+        reason: 'Cancela sin avisar',
+      );
+
+      expect(cubit.state.errorMessage, isNotNull);
+      verifyNever(
+        () => repository.deactivateCustomer(
+          id: any(named: 'id'),
+          reason: any(named: 'reason'),
+        ),
+      );
+    });
+
+    test('un doble toque desactiva una sola vez', () async {
+      final response = Completer<Either<Failure, Unit>>();
+      when(
+        () => repository.deactivateCustomer(
+          id: 'c1',
+          reason: 'Cancela sin avisar',
+        ),
+      ).thenReturn(TaskEither(() => response.future));
+
+      final firstTap = cubit.deactivateCustomer(
+        currentUser: manager,
+        target: customer,
+        reason: 'Cancela sin avisar',
+      );
+      final secondTap = cubit.deactivateCustomer(
+        currentUser: manager,
+        target: customer,
+        reason: 'Cancela sin avisar',
+      );
+      response.complete(right(unit));
+      await Future.wait([firstTap, secondTap]);
+
+      verify(
+        () => repository.deactivateCustomer(
+          id: 'c1',
+          reason: 'Cancela sin avisar',
+        ),
+      ).called(1);
     });
   });
 

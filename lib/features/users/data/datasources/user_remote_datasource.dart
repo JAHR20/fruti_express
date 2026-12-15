@@ -19,4 +19,5 @@ abstract class UserRemoteDatasource {
   });
   Future<bool> managerExistsInBranch(String branchId);
   Future<UserProfileModel> updateProfile(UserProfileModel model);
+  Future<void> deactivateCustomer({required String id, required String reason});
 }

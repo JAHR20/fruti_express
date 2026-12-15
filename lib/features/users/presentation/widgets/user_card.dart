@@ -1,3 +1,4 @@
+import 'package:fruti_express_jahr_admin/features/users/presentation/widgets/deactivate_customer_dialog.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:fruti_express_jahr_admin/features/branches/presentation/cubits/branch_cubit.dart';
 import 'package:fruti_express_jahr_admin/features/users/domain/entities/app_user.dart';
@@ -14,6 +15,7 @@ class UserCard extends StatelessWidget {
 
   final Function(bool) onStatusChanged;
   final Function(UserRole, String?) onRoleChanged;
+  final Function(String) onDeactivateCustomer;
 
   const UserCard({
     super.key,
@@ -23,6 +25,7 @@ class UserCard extends StatelessWidget {
     this.isProcessing = false,
     required this.onStatusChanged,
     required this.onRoleChanged,
+    required this.onDeactivateCustomer,
   });
 
   @override
@@ -31,6 +34,8 @@ class UserCard extends StatelessWidget {
 
     // Solo el admin cambia roles y estados, y nunca los de su propia cuenta.
     final canManage = currentUser.isAdmin && currentUser.id != targetUser.id;
+    final canDeactivateCustomer =
+        currentUser.canDeactivateCustomer(targetUser) && targetUser.active;
 
     return Card(
       margin: const EdgeInsets.symmetric(vertical: 6),
@@ -45,9 +50,13 @@ class UserCard extends StatelessWidget {
             width: 48,
             height: 48,
             color: colorScheme.surfaceContainerHighest,
-            child: targetUser.profile.avatarUrl != null &&
+            child:
+                targetUser.profile.avatarUrl != null &&
                     targetUser.profile.avatarUrl!.isNotEmpty
-                ? Image.network(targetUser.profile.avatarUrl!, fit: BoxFit.cover)
+                ? Image.network(
+                    targetUser.profile.avatarUrl!,
+                    fit: BoxFit.cover,
+                  )
                 : Icon(Icons.person, color: colorScheme.onSurfaceVariant),
           ),
         ),
@@ -81,27 +90,27 @@ class UserCard extends StatelessWidget {
                 ),
               )
             : canManage
-                ? Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Switch(
-                        activeTrackColor: colorScheme.primaryFixedDim,
-                        value: targetUser.active,
-                        activeThumbColor: colorScheme.primary,
-                        onChanged: onStatusChanged,
-                      ),
-                      PopupMenuButton<UserRole>(
-                        icon: Icon(
-                          Icons.shield_outlined,
-                          size: 30,
-                          color: colorScheme.secondaryContainer,
-                        ),
-                        tooltip: 'Cambiar Rol',
-                        onSelected: (UserRole newRole) async {
-                          if (newRole == UserRole.manager ||
-                              newRole == UserRole.deliveryPerson) {
-                            final String? selectedBranchId =
-                                await showDialog<String>(
+            ? Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Switch(
+                    activeTrackColor: colorScheme.primaryFixedDim,
+                    value: targetUser.active,
+                    activeThumbColor: colorScheme.primary,
+                    onChanged: onStatusChanged,
+                  ),
+                  PopupMenuButton<UserRole>(
+                    icon: Icon(
+                      Icons.shield_outlined,
+                      size: 30,
+                      color: colorScheme.secondaryContainer,
+                    ),
+                    tooltip: 'Cambiar Rol',
+                    onSelected: (UserRole newRole) async {
+                      if (newRole == UserRole.manager ||
+                          newRole == UserRole.deliveryPerson) {
+                        final String? selectedBranchId =
+                            await showDialog<String>(
                               context: context,
                               barrierDismissible: false,
                               builder: (context) => BranchDialog(
@@ -111,36 +120,50 @@ class UserCard extends StatelessWidget {
                               ),
                             );
 
-                            if (selectedBranchId == null) return;
-                            if (!context.mounted) return;
+                        if (selectedBranchId == null) return;
+                        if (!context.mounted) return;
 
-                            onRoleChanged(newRole, selectedBranchId);
-                          } else {
-                            onRoleChanged(newRole, null);
-                          }
-                        },
-                        itemBuilder: (BuildContext context) => const [
-                          PopupMenuItem(
-                            value: UserRole.admin,
-                            child: Text('Hacer Admin'),
-                          ),
-                          PopupMenuItem(
-                            value: UserRole.manager,
-                            child: Text('Hacer Encargado'),
-                          ),
-                          PopupMenuItem(
-                            value: UserRole.deliveryPerson,
-                            child: Text('Asignar Repartidor'),
-                          ),
-                          PopupMenuItem(
-                            value: UserRole.customer,
-                            child: Text('Cambiar a Cliente'),
-                          ),
-                        ],
+                        onRoleChanged(newRole, selectedBranchId);
+                      } else {
+                        onRoleChanged(newRole, null);
+                      }
+                    },
+                    itemBuilder: (BuildContext context) => const [
+                      PopupMenuItem(
+                        value: UserRole.admin,
+                        child: Text('Hacer Admin'),
+                      ),
+                      PopupMenuItem(
+                        value: UserRole.manager,
+                        child: Text('Hacer Encargado'),
+                      ),
+                      PopupMenuItem(
+                        value: UserRole.deliveryPerson,
+                        child: Text('Asignar Repartidor'),
+                      ),
+                      PopupMenuItem(
+                        value: UserRole.customer,
+                        child: Text('Cambiar a Cliente'),
                       ),
                     ],
-                  )
-                : null,
+                  ),
+                ],
+              )
+            : canDeactivateCustomer
+            ? IconButton(
+                icon: Icon(Icons.block, color: colorScheme.error),
+                tooltip: 'Desactivar cliente',
+                onPressed: () async {
+                  final reason = await showDialog<String>(
+                    context: context,
+                    builder: (_) => const DeactivateCustomerDialog(),
+                  );
+                  if (reason == null) return;
+                  if (!context.mounted) return;
+                  onDeactivateCustomer(reason);
+                },
+              )
+            : null,
       ),
     );
   }
