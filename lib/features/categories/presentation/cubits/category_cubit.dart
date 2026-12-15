@@ -25,13 +25,13 @@ class CategoryCubit extends Cubit<CategoryState> {
     required GetCategoriesUseCase getCategoriesUseCase,
     required GetActiveCategoriesUseCase getActiveCategoriesUseCase,
     required UploadCategoryImageUseCase uploadCategoryImageUseCase,
-  })  : _uploadCategoryImageUseCase = uploadCategoryImageUseCase,
-        _getCategoriesUseCase = getCategoriesUseCase,
-        _updateCategoryUseCase = updateCategoryUseCase,
-        _changeCategoryStatusUseCase = changeCategoryStatusUseCase,
-        _createCategoryUseCase = createCategoryUseCase,
-        _getActiveCategoriesUseCase = getActiveCategoriesUseCase,
-        super(const CategoryState());
+  }) : _uploadCategoryImageUseCase = uploadCategoryImageUseCase,
+       _getCategoriesUseCase = getCategoriesUseCase,
+       _updateCategoryUseCase = updateCategoryUseCase,
+       _changeCategoryStatusUseCase = changeCategoryStatusUseCase,
+       _createCategoryUseCase = createCategoryUseCase,
+       _getActiveCategoriesUseCase = getActiveCategoriesUseCase,
+       super(const CategoryState());
 
   Future<void> loadCategories(AppUser currentUser) async {
     emit(state.copyWith(isLoading: true, errorMessage: null));
@@ -41,7 +41,10 @@ class CategoryCubit extends Cubit<CategoryState> {
     result.fold(
       (failure) {
         emit(
-          state.copyWith(isLoading: false, errorMessage: translateFailure(failure)),
+          state.copyWith(
+            isLoading: false,
+            errorMessage: translateFailure(failure),
+          ),
         );
       },
       (list) {
@@ -64,7 +67,10 @@ class CategoryCubit extends Cubit<CategoryState> {
     result.fold(
       (failure) {
         emit(
-          state.copyWith(isLoading: false, errorMessage: translateFailure(failure)),
+          state.copyWith(
+            isLoading: false,
+            errorMessage: translateFailure(failure),
+          ),
         );
       },
       (categories) {
@@ -146,8 +152,7 @@ class CategoryCubit extends Cubit<CategoryState> {
         emit(
           state.copyWith(
             isSavingOperation: false,
-            operationError:
-                'Error al subir imagen: ${translateFailure(uploadFailure)}',
+            operationError: translateFailure(uploadFailure),
           ),
         );
         return;
@@ -213,8 +218,7 @@ class CategoryCubit extends Cubit<CategoryState> {
         emit(
           state.copyWith(
             processingCategoryId: null,
-            operationError:
-                'Error al actualizar la imagen: ${translateFailure(uploadFailure)}',
+            operationError: translateFailure(uploadFailure),
           ),
         );
         return;
