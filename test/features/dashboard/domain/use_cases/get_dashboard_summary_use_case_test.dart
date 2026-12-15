@@ -16,22 +16,31 @@ void main() {
   setUp(() {
     repository = _MockOrderRepository();
     useCase = GetDashboardSummaryUseCase(repository);
-    when(() => repository.countByStatus('b1', OrderStatus.pendingPayment))
-        .thenReturn(TaskEither.right(3));
-    when(() => repository.countByStatus('b1', OrderStatus.preparing))
-        .thenReturn(TaskEither.right(2));
-    when(() => repository.countByStatus('b1', OrderStatus.onTheWay))
-        .thenReturn(TaskEither.right(1));
-    when(() => repository.getTodaysSales('b1'))
-        .thenReturn(TaskEither.right(125000));
-    when(() => repository.countTodaysOrders('b1'))
-        .thenReturn(TaskEither.right(9));
+    when(
+      () => repository.countByStatus('b1', OrderStatus.pendingPayment),
+    ).thenReturn(TaskEither.right(3));
+    when(
+      () => repository.countByStatus('b1', OrderStatus.confirmed),
+    ).thenReturn(TaskEither.right(4));
+    when(
+      () => repository.countByStatus('b1', OrderStatus.preparing),
+    ).thenReturn(TaskEither.right(2));
+    when(
+      () => repository.countByStatus('b1', OrderStatus.onTheWay),
+    ).thenReturn(TaskEither.right(1));
+    when(
+      () => repository.getTodaysSales('b1'),
+    ).thenReturn(TaskEither.right(125000));
+    when(
+      () => repository.countTodaysOrders('b1'),
+    ).thenReturn(TaskEither.right(9));
   });
 
-  test('arma el resumen con los cinco datos', () async {
+  test('arma el resumen con los seis datos', () async {
     final summary = (await useCase.execute('b1').run()).toNullable()!;
 
     expect(summary.pendingOrders, 3);
+    expect(summary.confirmedOrders, 4);
     expect(summary.preparingOrders, 2);
     expect(summary.onTheWayOrders, 1);
     expect(summary.todaysSales, 125000);
@@ -41,12 +50,18 @@ void main() {
   test('consulta cada dato una sola vez', () async {
     await useCase.execute('b1').run();
 
-    verify(() => repository.countByStatus('b1', OrderStatus.pendingPayment))
-        .called(1);
-    verify(() => repository.countByStatus('b1', OrderStatus.preparing))
-        .called(1);
-    verify(() => repository.countByStatus('b1', OrderStatus.onTheWay))
-        .called(1);
+    verify(
+      () => repository.countByStatus('b1', OrderStatus.pendingPayment),
+    ).called(1);
+    verify(
+      () => repository.countByStatus('b1', OrderStatus.confirmed),
+    ).called(1);
+    verify(
+      () => repository.countByStatus('b1', OrderStatus.preparing),
+    ).called(1);
+    verify(
+      () => repository.countByStatus('b1', OrderStatus.onTheWay),
+    ).called(1);
     verify(() => repository.getTodaysSales('b1')).called(1);
     verify(() => repository.countTodaysOrders('b1')).called(1);
   });
@@ -69,8 +84,9 @@ void main() {
 
   test('si falla un dato, todo el resumen falla con ese error', () async {
     const failure = Failure.server(FailureCode.genericError);
-    when(() => repository.getTodaysSales('b1'))
-        .thenReturn(TaskEither.left(failure));
+    when(
+      () => repository.getTodaysSales('b1'),
+    ).thenReturn(TaskEither.left(failure));
 
     final result = await useCase.execute('b1').run();
 
