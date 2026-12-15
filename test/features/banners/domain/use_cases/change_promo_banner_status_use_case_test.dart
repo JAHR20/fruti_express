@@ -32,8 +32,8 @@ void main() {
     expect(result, right(unit));
   });
 
-  test('rechaza al cliente y al repartidor', () async {
-    for (final role in [UserRole.customer, UserRole.deliveryPerson]) {
+  test('rechaza a quien no es admin', () async {
+    for (final role in [UserRole.manager, UserRole.customer, UserRole.deliveryPerson]) {
       final result = await useCase
           .execute(
             currentUser: buildUserWithRole(role),

@@ -16,7 +16,7 @@ class ChangePromoBannerStatusUseCase {
     required bool isActive, 
   }) {
     return TaskEither.Do(($) async {
-      if (!currentUser.isStaff) {
+      if (!currentUser.canManageBanners) {
         return await $(TaskEither.left(
           const Failure.unauthorized(FailureCode.permissionDenied),
         ));

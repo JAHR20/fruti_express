@@ -35,6 +35,7 @@ void main() {
     'nombrar encargados': (u) => u.canMakeUserManager,
     'nombrar administradores': (u) => u.canMakeUserAdmin,
     'nombrar repartidores': (u) => u.canMakeUserDeliveryPerson,
+    'gestionar los banners': (u) => u.canManageBanners,
   };
   adminOnly.forEach((name, check) {
     test('solo el admin puede $name', () {
@@ -48,7 +49,6 @@ void main() {
     'gestionar el inventario': (u) => u.canManageInventory,
     'gestionar los pedidos': (u) => u.canManageOrders,
     'gestionar los usuarios': (u) => u.canManageUsers,
-    'gestionar los banners': (u) => u.canManageBanners,
     'reactivar usuarios': (u) => u.canReactivateUser,
   };
   staffOnly.forEach((name, check) {
