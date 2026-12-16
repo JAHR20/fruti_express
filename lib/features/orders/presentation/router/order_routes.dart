@@ -1,3 +1,4 @@
+import 'package:fruti_express_jahr_admin/features/orders/domain/enums/order_status.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:fruti_express_jahr_admin/features/payments/presentation/pages/card_payment_page.dart';
@@ -40,6 +41,9 @@ abstract class OrderRoutes {
   static const String cardPaymentPath = '/customer/card-payment';
   static const String cardPaymentName = 'card-payment';
 
+  static String adminOrdersPathWithStatus(OrderStatus status) =>
+      '$adminOrdersPath?status=${status.name}';
+
   static List<RouteBase> buildAdminRoutes() {
     return [
       GoRoute(
@@ -47,13 +51,20 @@ abstract class OrderRoutes {
         name: adminOrdersName,
         builder: (context, state) {
           final currentUser = (sl<AuthCubit>().state as AuthAuthenticated).user;
+          final statusName = state.uri.queryParameters['status'];
+          final initialStatus = OrderStatus.values
+              .where((s) => s.name == statusName)
+              .firstOrNull;
           return MultiBlocProvider(
             providers: [
               BlocProvider(create: (_) => sl<ManagerOrdersCubit>()),
               BlocProvider(create: (_) => sl<DriversCubit>()),
               BlocProvider(create: (_) => sl<BranchCubit>()),
             ],
-            child: OrdersDashboardPage(key: ValueKey(currentUser.id)),
+            child: OrdersDashboardPage(
+              key: ValueKey(currentUser.id),
+              initialStatus: initialStatus,
+            ),
           );
         },
       ),

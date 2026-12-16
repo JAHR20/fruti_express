@@ -8,8 +8,11 @@ import 'package:fruti_express_jahr_admin/features/branches/presentation/cubits/b
 import 'package:fruti_express_jahr_admin/features/dashboard/domain/entities/dashboard_summary.dart';
 import 'package:fruti_express_jahr_admin/features/dashboard/presentation/cubits/dashboard_cubit.dart';
 import 'package:fruti_express_jahr_admin/features/dashboard/presentation/cubits/dashboard_state.dart';
+import 'package:fruti_express_jahr_admin/features/orders/domain/enums/order_status.dart';
+import 'package:fruti_express_jahr_admin/features/orders/presentation/router/order_routes.dart';
 import 'package:fruti_express_jahr_admin/features/users/domain/entities/app_user.dart';
 import 'package:fruti_express_jahr_admin/features/users/domain/extensions/profile_permissions_extension.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 class AdminDashboardPage extends StatefulWidget {
@@ -96,7 +99,11 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
         return RefreshIndicator(
           color: colorScheme.primary,
           onRefresh: _refresh,
-          child: _SummaryView(summary: summary),
+          child: _SummaryView(
+            summary: summary,
+            onOpenOrders: (status) =>
+                context.go(OrderRoutes.adminOrdersPathWithStatus(status)),
+          ),
         );
       },
     );
@@ -150,7 +157,8 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
 
 class _SummaryView extends StatelessWidget {
   final DashboardSummary summary;
-  const _SummaryView({required this.summary});
+  final void Function(OrderStatus status) onOpenOrders;
+  const _SummaryView({required this.summary, required this.onOpenOrders});
 
   @override
   Widget build(BuildContext context) {
@@ -198,22 +206,26 @@ class _SummaryView extends StatelessWidget {
               value: '${summary.pendingOrders}',
               icon: Icons.pending_actions,
               highlight: summary.pendingOrders > 0,
+              onTap: () => onOpenOrders(OrderStatus.pendingPayment),
             ),
             _StatCard(
               title: 'Por preparar',
               value: '${summary.confirmedOrders}',
               icon: Icons.inventory_2,
               highlight: summary.confirmedOrders > 0,
+              onTap: () => onOpenOrders(OrderStatus.confirmed),
             ),
             _StatCard(
               title: 'Preparando',
               value: '${summary.preparingOrders}',
               icon: Icons.restaurant,
+              onTap: () => onOpenOrders(OrderStatus.preparing)
             ),
             _StatCard(
               title: 'En camino',
               value: '${summary.onTheWayOrders}',
               icon: Icons.delivery_dining,
+              onTap: () => onOpenOrders(OrderStatus.onTheWay)
             ),
           ],
         ),
@@ -228,6 +240,7 @@ class _StatCard extends StatelessWidget {
   final IconData icon;
   final bool large;
   final bool highlight;
+  final VoidCallback? onTap;
 
   const _StatCard({
     required this.title,
@@ -235,6 +248,7 @@ class _StatCard extends StatelessWidget {
     required this.icon,
     this.large = false,
     this.highlight = false,
+    this.onTap,
   });
 
   @override
@@ -245,51 +259,57 @@ class _StatCard extends StatelessWidget {
     return Card(
       elevation: 2,
       color: colorScheme.surface,
+      clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(10),
         side: highlight
             ? BorderSide(color: colorScheme.secondary, width: 1.5)
             : BorderSide.none,
       ),
-      child: Padding(
-        padding: const EdgeInsets.all(12),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Row(
-              children: [
-                Icon(
-                  icon,
-                  size: 20,
-                  color: large ? colorScheme.primary : colorScheme.secondary,
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    title,
-                    style: textTheme.bodyMedium?.copyWith(
-                      color: colorScheme.onSurfaceVariant,
-                    ),
-                    overflow: TextOverflow.ellipsis,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Row(
+                children: [
+                  Icon(
+                    icon,
+                    size: 20,
+                    color: large ? colorScheme.primary : colorScheme.secondary,
                   ),
-                ),
-              ],
-            ),
-            FittedBox(
-              fit: BoxFit.scaleDown,
-              alignment: Alignment.centerLeft,
-              child: Text(
-                value,
-                style:
-                    (large ? textTheme.headlineMedium : textTheme.headlineSmall)
-                        ?.copyWith(
-                          fontWeight: FontWeight.bold,
-                          color: colorScheme.onSurface,
-                        ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      title,
+                      style: textTheme.bodyMedium?.copyWith(
+                        color: colorScheme.onSurfaceVariant,
+                      ),
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                ],
               ),
-            ),
-          ],
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  value,
+                  style:
+                      (large
+                              ? textTheme.headlineMedium
+                              : textTheme.headlineSmall)
+                          ?.copyWith(
+                            fontWeight: FontWeight.bold,
+                            color: colorScheme.onSurface,
+                          ),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

@@ -18,7 +18,9 @@ import 'package:fruti_express_jahr_admin/features/branches/presentation/cubits/b
 import 'package:fruti_express_jahr_admin/features/users/domain/extensions/profile_permissions_extension.dart';
 
 class OrdersDashboardPage extends StatefulWidget {
-  const OrdersDashboardPage({super.key});
+  final OrderStatus? initialStatus;
+
+  const OrdersDashboardPage({super.key, this.initialStatus});
 
   @override
   State<OrdersDashboardPage> createState() => _OrdersDashboardPageState();
@@ -42,7 +44,14 @@ class _OrdersDashboardPageState extends State<OrdersDashboardPage>
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: _tabs.length, vsync: this);
+    final initialIndex = _tabs.indexWhere(
+      (t) => t.status == widget.initialStatus,
+    );
+    _tabController = TabController(
+      length: _tabs.length,
+      vsync: this,
+      initialIndex: initialIndex < 0 ? 0 : initialIndex,
+    );
     _ordersCubit = context.read<ManagerOrdersCubit>();
 
     final currentUser =
