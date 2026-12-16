@@ -11,6 +11,7 @@ import 'package:fruti_express_jahr_admin/features/banners/di/banners_di.dart';
 import 'package:fruti_express_jahr_admin/features/cart/di/cart_di.dart';
 import 'package:fruti_express_jahr_admin/features/categories/di/categories_di.dart';
 import 'package:fruti_express_jahr_admin/features/coupons/di/coupons_di.dart';
+import 'package:fruti_express_jahr_admin/features/dashboard/di/dashboard_di.dart';
 import 'package:fruti_express_jahr_admin/features/delivery_preferences/di/delivery_preferences_di.dart';
 import 'package:fruti_express_jahr_admin/features/addresses/di/address_di.dart';
 import 'package:fruti_express_jahr_admin/features/payments/di/payments.dart';
@@ -28,7 +29,6 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 final sl = GetIt.instance;
 
 Future<void> init({SupabaseClient? supabaseClient}) async {
-
   final prefs = await SharedPreferences.getInstance();
   sl.registerLazySingleton<SharedPreferences>(() => prefs);
 
@@ -59,4 +59,5 @@ Future<void> init({SupabaseClient? supabaseClient}) async {
   initCoupons(sl);
   initPayments(sl);
   initRefunds(sl);
+  initDashboard(sl);
 }
