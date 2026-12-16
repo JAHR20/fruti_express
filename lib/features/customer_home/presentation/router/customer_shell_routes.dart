@@ -1,6 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:fruti_express_jahr_admin/features/categories/presentation/pages/customer_categories_page.dart';
-import 'package:fruti_express_jahr_admin/features/dashboard/presentation/providers/customer_dependency_provider.dart';
+import 'package:fruti_express_jahr_admin/features/customer_home/presentation/providers/customer_dependency_provider.dart';
 import 'package:fruti_express_jahr_admin/features/orders/presentation/pages/customer_orders_page.dart';
 import 'package:fruti_express_jahr_admin/features/users/presentation/pages/customer_profile_page.dart';
 import 'package:go_router/go_router.dart';

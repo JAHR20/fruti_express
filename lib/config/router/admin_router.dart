@@ -19,8 +19,8 @@ import 'package:fruti_express_jahr_admin/features/dashboard/presentation/pages/a
 import 'package:fruti_express_jahr_admin/features/dashboard/presentation/pages/admin_shell_page.dart';
 import 'package:fruti_express_jahr_admin/features/products/presentation/pages/search_page.dart';
 import 'package:fruti_express_jahr_admin/features/categories/presentation/pages/customer_categories_page.dart';
-import 'package:fruti_express_jahr_admin/features/dashboard/presentation/pages/customer_shell_page.dart';
-import 'package:fruti_express_jahr_admin/features/dashboard/presentation/pages/customer_home_view.dart';
+import 'package:fruti_express_jahr_admin/features/customer_home/presentation/pages/customer_shell_page.dart';
+import 'package:fruti_express_jahr_admin/features/customer_home/presentation/pages/customer_home_view.dart';
 import 'package:fruti_express_jahr_admin/features/orders/presentation/pages/customer_orders_page.dart';
 import 'package:fruti_express_jahr_admin/features/users/presentation/pages/customer_profile_page.dart';
 import 'package:fruti_express_jahr_admin/features/products/presentation/pages/category_products_page.dart';

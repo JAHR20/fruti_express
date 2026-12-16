@@ -7,7 +7,7 @@ import 'package:fruti_express_jahr_admin/features/auth/presentation/cubits/auth_
 import 'package:fruti_express_jahr_admin/features/auth/presentation/cubits/auth_state.dart';
 import 'package:fruti_express_jahr_admin/features/auth/presentation/router/auth_routes.dart';
 import 'package:fruti_express_jahr_admin/features/dashboard/presentation/router/admin_shell_routes.dart';
-import 'package:fruti_express_jahr_admin/features/dashboard/presentation/router/customer_shell_routes.dart';
+import 'package:fruti_express_jahr_admin/features/customer_home/presentation/router/customer_shell_routes.dart';
 import 'package:fruti_express_jahr_admin/features/orders/presentation/router/order_routes.dart';
 import 'package:fruti_express_jahr_admin/features/branches/presentation/router/branch_routes.dart';
 import 'package:fruti_express_jahr_admin/features/users/presentation/router/user_routes.dart';

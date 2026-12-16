@@ -19,7 +19,7 @@ import 'package:fruti_express_jahr_admin/features/addresses/presentation/router/
 import 'package:fruti_express_jahr_admin/features/users/presentation/router/user_routes.dart';
 import 'package:fruti_express_jahr_admin/features/inventory/presentation/router/inventory_routes.dart';
 import 'package:fruti_express_jahr_admin/features/banners/presentation/router/banner_routes.dart';
-import 'package:fruti_express_jahr_admin/features/dashboard/presentation/router/customer_shell_routes.dart';
+import 'package:fruti_express_jahr_admin/features/customer_home/presentation/router/customer_shell_routes.dart';
 import 'package:fruti_express_jahr_admin/features/dashboard/presentation/router/admin_shell_routes.dart';
 
 class AppRouter {
