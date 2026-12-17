@@ -233,7 +233,10 @@ void main() {
       verifyNever(() => ordersCubit.startWatching(any()));
       expect(find.byType(DropdownButtonFormField<String>), findsNothing);
       expect(find.textContaining('para ver sus pedidos'), findsOneWidget);
-      expect(find.textContaining('no tiene una sucursal asignada'), findsNothing);
+      expect(
+        find.textContaining('no tiene una sucursal asignada'),
+        findsNothing,
+      );
     });
 
     testWidgets('un encargado sin sucursal ve el aviso y no consulta nada', (
@@ -314,7 +317,9 @@ void main() {
     });
 
     testWidgets('muestra el indicador mientras carga', (tester) async {
-      orders.emit(const ManagerOrdersState(status: ManagerOrdersStatus.loading));
+      orders.emit(
+        const ManagerOrdersState(status: ManagerOrdersStatus.loading),
+      );
 
       await pumpPage(tester, manager);
 
@@ -343,7 +348,9 @@ void main() {
     testWidgets('una falla sin mensaje muestra el texto genérico', (
       tester,
     ) async {
-      orders.emit(const ManagerOrdersState(status: ManagerOrdersStatus.failure));
+      orders.emit(
+        const ManagerOrdersState(status: ManagerOrdersStatus.failure),
+      );
 
       await pumpPage(tester, manager);
 
@@ -413,25 +420,37 @@ void main() {
       await pumpPage(tester, manager);
 
       expect(_inCard('Cliente Uno', find.text('Por aceptar')), findsOneWidget);
-      expect(_inCard('Cliente Uno', find.text('Aceptar pedido')), findsOneWidget);
+      expect(
+        _inCard('Cliente Uno', find.text('Aceptar pedido')),
+        findsOneWidget,
+      );
       expect(_inCard('Cliente Uno', find.text('Cancelar')), findsOneWidget);
     });
 
-    testWidgets('un pedido con tarjeta espera el pago y no se acepta ni cancela', (
-      tester,
-    ) async {
-      showReady([_order(1, 'Cliente Uno', OrderStatus.pendingPayment, _card)]);
+    testWidgets(
+      'un pedido con tarjeta espera el pago y no se acepta ni cancela',
+      (tester) async {
+        showReady([
+          _order(1, 'Cliente Uno', OrderStatus.pendingPayment, _card),
+        ]);
 
-      await pumpPage(tester, manager);
+        await pumpPage(tester, manager);
 
-      expect(_inCard('Cliente Uno', find.text('Esperando pago')), findsOneWidget);
-      expect(
-        _inCard('Cliente Uno', find.text('Esperando el pago del cliente')),
-        findsOneWidget,
-      );
-      expect(_inCard('Cliente Uno', find.text('Aceptar pedido')), findsNothing);
-      expect(_inCard('Cliente Uno', find.text('Cancelar')), findsNothing);
-    });
+        expect(
+          _inCard('Cliente Uno', find.text('Esperando pago')),
+          findsOneWidget,
+        );
+        expect(
+          _inCard('Cliente Uno', find.text('Esperando el pago del cliente')),
+          findsOneWidget,
+        );
+        expect(
+          _inCard('Cliente Uno', find.text('Aceptar pedido')),
+          findsNothing,
+        );
+        expect(_inCard('Cliente Uno', find.text('Cancelar')), findsNothing);
+      },
+    );
 
     testWidgets('Aceptar pedido confirma ese pedido', (tester) async {
       showReady([_order(1, 'Cliente Uno', OrderStatus.pendingPayment, _cash)]);
@@ -457,19 +476,20 @@ void main() {
       expect(_inCard('Cliente Uno', find.text('Cancelar')), findsOneWidget);
     });
 
-    testWidgets('un pedido confirmado con tarjeta se asigna pero no se cancela', (
-      tester,
-    ) async {
-      showReady([_order(1, 'Cliente Uno', OrderStatus.confirmed, _card)]);
+    testWidgets(
+      'un pedido confirmado con tarjeta se asigna pero no se cancela',
+      (tester) async {
+        showReady([_order(1, 'Cliente Uno', OrderStatus.confirmed, _card)]);
 
-      await pumpPage(tester, manager, initialStatus: OrderStatus.confirmed);
+        await pumpPage(tester, manager, initialStatus: OrderStatus.confirmed);
 
-      expect(
-        _inCard('Cliente Uno', find.text('Asignar y Preparar')),
-        findsOneWidget,
-      );
-      expect(_inCard('Cliente Uno', find.text('Cancelar')), findsNothing);
-    });
+        expect(
+          _inCard('Cliente Uno', find.text('Asignar y Preparar')),
+          findsOneWidget,
+        );
+        expect(_inCard('Cliente Uno', find.text('Cancelar')), findsNothing);
+      },
+    );
 
     testWidgets('un pedido en preparación en efectivo solo se puede cancelar', (
       tester,
@@ -499,26 +519,30 @@ void main() {
       );
     });
 
-    testWidgets('con una acción en curso, esa tarjeta muestra progreso y las otras no actúan', (
-      tester,
-    ) async {
-      showReady([
-        _order(1, 'Cliente Uno', OrderStatus.pendingPayment, _cash),
-        _order(2, 'Cliente Dos', OrderStatus.pendingPayment, _cash),
-      ], processingOrderId: _id(1));
-      await pumpPage(tester, manager);
+    testWidgets(
+      'con una acción en curso, esa tarjeta muestra progreso y las otras no actúan',
+      (tester) async {
+        showReady([
+          _order(1, 'Cliente Uno', OrderStatus.pendingPayment, _cash),
+          _order(2, 'Cliente Dos', OrderStatus.pendingPayment, _cash),
+        ], processingOrderId: _id(1));
+        await pumpPage(tester, manager);
 
-      expect(
-        _inCard('Cliente Uno', find.byType(LinearProgressIndicator)),
-        findsOneWidget,
-      );
-      expect(_inCard('Cliente Uno', find.text('Aceptar pedido')), findsNothing);
+        expect(
+          _inCard('Cliente Uno', find.byType(LinearProgressIndicator)),
+          findsOneWidget,
+        );
+        expect(
+          _inCard('Cliente Uno', find.text('Aceptar pedido')),
+          findsNothing,
+        );
 
-      await tester.tap(_inCard('Cliente Dos', find.text('Aceptar pedido')));
-      await tester.pump();
+        await tester.tap(_inCard('Cliente Dos', find.text('Aceptar pedido')));
+        await tester.pump();
 
-      verifyNever(() => ordersCubit.confirmOrder(any()));
-    });
+        verifyNever(() => ordersCubit.confirmOrder(any()));
+      },
+    );
   });
 
   group('cancelar un pedido', () {
@@ -526,35 +550,36 @@ void main() {
       _order(1, 'Cliente Uno', OrderStatus.pendingPayment, _cash),
     ];
 
-    testWidgets('pide un motivo y envía la cancelación con su nota sin espacios', (
-      tester,
-    ) async {
-      showReady(cashOrder);
-      await pumpPage(tester, manager);
+    testWidgets(
+      'pide un motivo y envía la cancelación con su nota sin espacios',
+      (tester) async {
+        showReady(cashOrder);
+        await pumpPage(tester, manager);
 
-      await tester.tap(find.text('Cancelar'));
-      await settle(tester);
+        await tester.tap(find.text('Cancelar'));
+        await settle(tester);
 
-      expect(cancelDialog, findsOneWidget);
-      expect(tester.widget<FilledButton>(cancelConfirm).onPressed, isNull);
+        expect(cancelDialog, findsOneWidget);
+        expect(tester.widget<FilledButton>(cancelConfirm).onPressed, isNull);
 
-      await tester.tap(find.byType(ChoiceChip).first);
-      await tester.pump();
-      expect(tester.widget<FilledButton>(cancelConfirm).onPressed, isNotNull);
+        await tester.tap(find.byType(ChoiceChip).first);
+        await tester.pump();
+        expect(tester.widget<FilledButton>(cancelConfirm).onPressed, isNotNull);
 
-      await tester.enterText(cancelNote, '  Cliente no contesta  ');
-      await tester.tap(cancelConfirm);
-      await settle(tester);
+        await tester.enterText(cancelNote, '  Cliente no contesta  ');
+        await tester.tap(cancelConfirm);
+        await settle(tester);
 
-      verify(
-        () => ordersCubit.cancelOrder(
-          orderId: _id(1),
-          reason: CancellationReason.values.first,
-          note: 'Cliente no contesta',
-        ),
-      ).called(1);
-      expect(cancelDialog, findsNothing);
-    });
+        verify(
+          () => ordersCubit.cancelOrder(
+            orderId: _id(1),
+            reason: CancellationReason.values.first,
+            note: 'Cliente no contesta',
+          ),
+        ).called(1);
+        expect(cancelDialog, findsNothing);
+      },
+    );
 
     testWidgets('sin nota envía la cancelación con la nota vacía', (
       tester,
@@ -610,39 +635,41 @@ void main() {
       await settle(tester);
     }
 
-    testWidgets('abre la hoja, pide los repartidores y no deja asignar sin elegir', (
-      tester,
-    ) async {
-      await openSheet(tester);
+    testWidgets(
+      'abre la hoja, pide los repartidores y no deja asignar sin elegir',
+      (tester) async {
+        await openSheet(tester);
 
-      expect(sheet, findsOneWidget);
-      expect(find.text('Asignar Repartidor'), findsOneWidget);
-      verify(() => driversCubit.load(requester: manager)).called(1);
-      expect(tester.widget<FilledButton>(sheetConfirm).onPressed, isNull);
-    });
+        expect(sheet, findsOneWidget);
+        expect(find.text('Asignar Repartidor'), findsOneWidget);
+        verify(() => driversCubit.load(requester: manager)).called(1);
+        expect(tester.widget<FilledButton>(sheetConfirm).onPressed, isNull);
+      },
+    );
 
-    testWidgets('al elegir un repartidor y confirmar, asigna y prepara el pedido', (
-      tester,
-    ) async {
-      await openSheet(tester);
-      drivers.emit(DriversState.loaded([courier]));
-      await tester.pump();
+    testWidgets(
+      'al elegir un repartidor y confirmar, asigna y prepara el pedido',
+      (tester) async {
+        await openSheet(tester);
+        drivers.emit(DriversState.loaded([courier]));
+        await tester.pump();
 
-      await tester.tap(find.textContaining('Ana Pérez'));
-      await tester.pump();
-      expect(tester.widget<FilledButton>(sheetConfirm).onPressed, isNotNull);
+        await tester.tap(find.textContaining('Ana Pérez'));
+        await tester.pump();
+        expect(tester.widget<FilledButton>(sheetConfirm).onPressed, isNotNull);
 
-      await tester.tap(sheetConfirm);
-      await settle(tester);
+        await tester.tap(sheetConfirm);
+        await settle(tester);
 
-      verify(
-        () => ordersCubit.assignDriverAndPrepare(
-          orderId: _id(1),
-          driverId: 'd1',
-        ),
-      ).called(1);
-      expect(sheet, findsNothing);
-    });
+        verify(
+          () => ordersCubit.assignDriverAndPrepare(
+            orderId: _id(1),
+            driverId: 'd1',
+          ),
+        ).called(1);
+        expect(sheet, findsNothing);
+      },
+    );
 
     testWidgets('sin repartidores disponibles lo avisa', (tester) async {
       await openSheet(tester);
@@ -664,37 +691,71 @@ void main() {
 
       expect(find.text('No se pudieron cargar.'), findsOneWidget);
     });
+    testWidgets('un repartidor sin segundo apellido no muestra "null"', (
+      tester,
+    ) async {
+      await openSheet(tester);
+
+      drivers.emit(DriversState.loaded([courier]));
+      await tester.pump();
+
+      expect(find.text('Ana Pérez'), findsOneWidget);
+      expect(find.textContaining('null'), findsNothing);
+    });
+
+    testWidgets(
+      'un repartidor con segundo apellido muestra el nombre completo',
+      (tester) async {
+        await openSheet(tester);
+
+        drivers.emit(
+          DriversState.loaded([
+            courier.copyWith(
+              profile: buildUserProfile(maternalLastName: 'Gómez'),
+            ),
+          ]),
+        );
+        await tester.pump();
+
+        expect(find.text('Ana Pérez Gómez'), findsOneWidget);
+      },
+    );
   });
 
   group('admin', () {
-    testWidgets('con sucursales, el selector las lista y al elegir una escucha sus pedidos', (
-      tester,
-    ) async {
-      branches.emit(
-        BranchState(
-          branches: [_branch('b1', 'Sucursal A'), _branch('b2', 'Sucursal B')],
-        ),
-      );
-      await pumpPage(tester, admin);
+    testWidgets(
+      'con sucursales, el selector las lista y al elegir una escucha sus pedidos',
+      (tester) async {
+        branches.emit(
+          BranchState(
+            branches: [
+              _branch('b1', 'Sucursal A'),
+              _branch('b2', 'Sucursal B'),
+            ],
+          ),
+        );
+        await pumpPage(tester, admin);
 
-      await tester.tap(find.byType(DropdownButtonFormField<String>));
-      await settle(tester);
-      await tester.tap(find.text('Sucursal B').last);
-      await settle(tester);
+        await tester.tap(find.byType(DropdownButtonFormField<String>));
+        await settle(tester);
+        await tester.tap(find.text('Sucursal B').last);
+        await settle(tester);
 
-      verify(() => ordersCubit.startWatching('b2')).called(1);
-    });
+        verify(() => ordersCubit.startWatching('b2')).called(1);
+      },
+    );
 
-    testWidgets('mientras cargan las sucursales muestra una barra de progreso', (
-      tester,
-    ) async {
-      branches.emit(const BranchState(isLoading: true));
+    testWidgets(
+      'mientras cargan las sucursales muestra una barra de progreso',
+      (tester) async {
+        branches.emit(const BranchState(isLoading: true));
 
-      await pumpPage(tester, admin);
+        await pumpPage(tester, admin);
 
-      expect(find.byType(LinearProgressIndicator), findsOneWidget);
-      expect(find.byType(DropdownButtonFormField<String>), findsNothing);
-    });
+        expect(find.byType(LinearProgressIndicator), findsOneWidget);
+        expect(find.byType(DropdownButtonFormField<String>), findsNothing);
+      },
+    );
 
     testWidgets('sin sucursales registradas lo avisa', (tester) async {
       await pumpPage(tester, admin);
@@ -704,23 +765,24 @@ void main() {
   });
 
   group('avisos y actualización', () {
-    testWidgets('un error con la lista cargada se avisa y no tapa los pedidos', (
-      tester,
-    ) async {
-      final list = [
-        _order(1, 'Cliente Uno', OrderStatus.pendingPayment, _cash),
-      ];
-      showReady(list);
-      await pumpPage(tester, manager);
+    testWidgets(
+      'un error con la lista cargada se avisa y no tapa los pedidos',
+      (tester) async {
+        final list = [
+          _order(1, 'Cliente Uno', OrderStatus.pendingPayment, _cash),
+        ];
+        showReady(list);
+        await pumpPage(tester, manager);
 
-      showReady(list, errorMessage: 'Sin conexión.');
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 100));
+        showReady(list, errorMessage: 'Sin conexión.');
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 100));
 
-      expect(find.byType(SnackBar), findsOneWidget);
-      expect(find.text('Sin conexión.'), findsOneWidget);
-      expect(find.text('Cliente Uno'), findsOneWidget);
-    });
+        expect(find.byType(SnackBar), findsOneWidget);
+        expect(find.text('Sin conexión.'), findsOneWidget);
+        expect(find.text('Cliente Uno'), findsOneWidget);
+      },
+    );
 
     testWidgets('una falla sin datos se muestra en pantalla y no como aviso', (
       tester,

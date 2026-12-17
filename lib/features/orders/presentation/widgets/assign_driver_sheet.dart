@@ -1,3 +1,4 @@
+import 'package:fruti_express_jahr_admin/features/users/domain/entities/user_profile.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:fruti_express_jahr_admin/features/auth/presentation/cubits/auth_cubit.dart';
@@ -136,8 +137,7 @@ class _DriverTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     var colorTheme = Theme.of(context).colorScheme;
-    var nameDriver =
-        '${driver.profile.firstName} ${driver.profile.paternalLastName} ${driver.profile.maternalLastName}';
+    final nameDriver = driver.profile.fullNameSnapshot;
     return ListTile(
       onTap: onTap,
       leading: CircleAvatar(
@@ -164,10 +164,7 @@ class _DriverTile extends StatelessWidget {
           : null,
       trailing: isSelected
           ? Icon(Icons.check_circle, color: colorTheme.tertiary)
-          : Icon(
-              Icons.radio_button_unchecked,
-              color: colorTheme.outline,
-            ),
+          : Icon(Icons.radio_button_unchecked, color: colorTheme.outline),
     );
   }
 }
