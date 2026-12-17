@@ -35,8 +35,8 @@ class _UsersPageState extends State<UsersPage> {
 
     final List<UsersTab> allowedTabs = [
       if (widget.currentUser.isAdmin) UsersTab.all,
-      UsersTab.deliveryPersons,
       UsersTab.customers,
+      UsersTab.deliveryPersons,
     ];
 
     Future<void> handleRefresh() async {
