@@ -163,6 +163,39 @@ void main() {
       expect(find.text('Clientes'), findsOneWidget);
     });
 
+    testWidgets('el admin empieza en la pestaña Todos', (tester) async {
+      await pumpPage(tester, admin);
+
+      final controller = DefaultTabController.of(
+        tester.element(find.byType(TabBar)),
+      );
+      expect(controller.index, 0);
+    });
+
+    testWidgets('el encargado empieza en Clientes, la lista que se carga', (
+      tester,
+    ) async {
+      await pumpPage(tester, manager);
+
+      final controller = DefaultTabController.of(
+        tester.element(find.byType(TabBar)),
+      );
+      final tabs = tester.widgetList<Tab>(find.byType(Tab)).toList();
+      expect(tabs[controller.index].text, 'Clientes');
+    });
+
+    testWidgets('las pestañas van en el orden Todos, Clientes, Repartidores', (
+      tester,
+    ) async {
+      await pumpPage(tester, admin);
+
+      final labels = tester
+          .widgetList<Tab>(find.byType(Tab))
+          .map((t) => t.text)
+          .toList();
+      expect(labels, ['Todos', 'Clientes', 'Repartidores']);
+    });
+
     for (final user in [admin, manager]) {
       testWidgets('el ${user.role.name} ve la barra de búsqueda', (
         tester,

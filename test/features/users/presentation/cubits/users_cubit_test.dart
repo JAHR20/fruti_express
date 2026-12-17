@@ -120,6 +120,50 @@ void main() {
       expect(cubit.state.users, [customer]);
       expect(cubit.state.tab, UsersTab.customers);
     });
+
+    test(
+      'al cambiar de pestaña quita la lista anterior mientras carga',
+      () async {
+        final slow = Completer<Either<Failure, List<AppUser>>>();
+        await cubit.loadDeliveryPersons(currentUser: manager);
+        when(
+          () => repository.getCustomersWhoBoughtInBranch('b1'),
+        ).thenReturn(TaskEither(() => slow.future));
+
+        final loading = cubit.loadCustomers(manager);
+
+        expect(cubit.state.users, isEmpty);
+        expect(cubit.state.tab, UsersTab.customers);
+        expect(cubit.state.isLoading, isTrue);
+
+        slow.complete(right([customer]));
+        await loading;
+
+        expect(cubit.state.users, [customer]);
+        expect(cubit.state.isLoading, isFalse);
+      },
+    );
+
+    test(
+      'al recargar la misma pestaña conserva la lista mientras carga',
+      () async {
+        final slow = Completer<Either<Failure, List<AppUser>>>();
+        await cubit.loadCustomers(manager);
+        when(
+          () => repository.getCustomersWhoBoughtInBranch('b1'),
+        ).thenReturn(TaskEither(() => slow.future));
+
+        final reloading = cubit.loadCustomers(manager);
+
+        expect(cubit.state.users, [customer]);
+        expect(cubit.state.isLoading, isTrue);
+
+        slow.complete(right([customer]));
+        await reloading;
+
+        expect(cubit.state.isLoading, isFalse);
+      },
+    );
   });
 
   group('búsqueda', () {
