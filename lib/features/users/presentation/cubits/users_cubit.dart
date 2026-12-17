@@ -55,10 +55,20 @@ class UsersCubit extends Cubit<UsersState> {
   int _requestId = 0;
   String? _deliveryBranchFilter;
 
+  /// Al cambiar de pestaña se vacía la lista para no mostrar la de otra
+  /// mientras carga; al recargar la misma pestaña se conserva.
+  List<AppUser> _usersFor(UsersTab tab) =>
+      state.tab == tab ? state.users : const [];
+
   Future<void> loadUsers(AppUser currentUser) async {
     final requestId = ++_requestId;
     emit(
-      state.copyWith(isLoading: true, errorMessage: null, tab: UsersTab.all),
+      state.copyWith(
+        isLoading: true,
+        errorMessage: null,
+        tab: UsersTab.all,
+        users: _usersFor(UsersTab.all),
+      ),
     );
     final result = await _getAllUsersUseCase.execute(currentUser).run();
     if (isClosed || requestId != _requestId) return;
@@ -89,6 +99,7 @@ class UsersCubit extends Cubit<UsersState> {
         isLoading: true,
         errorMessage: null,
         tab: UsersTab.customers,
+        users: _usersFor(UsersTab.customers),
       ),
     );
     final result = await _getCustomersUseCase.execute(currentUser).run();
@@ -122,6 +133,7 @@ class UsersCubit extends Cubit<UsersState> {
         isLoading: true,
         errorMessage: null,
         tab: UsersTab.deliveryPersons,
+        users: _usersFor(UsersTab.deliveryPersons),
       ),
     );
     final result = await _getDeliveryPersonsUseCase(
