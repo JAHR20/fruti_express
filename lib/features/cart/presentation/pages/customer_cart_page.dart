@@ -47,6 +47,11 @@ class _CustomerCartPageState extends State<CustomerCartPage> {
   bool _isAvailable(CartItem item, List<Product> products) =>
       products.any((p) => p.id == item.productId);
 
+  bool _exceedsStock(CartItem item, List<Product> products) {
+    final matches = products.where((p) => p.id == item.productId);
+    return matches.isNotEmpty && item.quantity > matches.first.stock;
+  }
+
   void _showMessage(String text) {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
@@ -83,12 +88,18 @@ class _CustomerCartPageState extends State<CustomerCartPage> {
       return;
     }
 
-    final allAvailable = cartCubit.state.items.every(
-      (item) => _isAvailable(item, productsState.products),
-    );
-    if (!allAvailable) {
+    final items = cartCubit.state.items;
+    final products = productsState.products;
+    if (!items.every((item) => _isAvailable(item, products))) {
       _showMessage(
         'Algunos productos ya no están disponibles. Quítalos para continuar.',
+      );
+      return;
+    }
+    if (items.any((item) => _exceedsStock(item, products))) {
+      _showMessage(
+        'Algunos productos superan el stock disponible. '
+        'Ajusta las cantidades para continuar.',
       );
       return;
     }
@@ -101,7 +112,6 @@ class _CustomerCartPageState extends State<CustomerCartPage> {
     final productsState = context.watch<CustomerProductsCubit>().state;
     final availableProducts = productsState.products;
     final isLoadingProducts = productsState.isLoading;
-
     final colorTheme = Theme.of(context).colorScheme;
 
     return Scaffold(
@@ -163,6 +173,15 @@ class _CustomerCartPageState extends State<CustomerCartPage> {
           bool isProductAvailable(CartItem item) =>
               isLoadingProducts || _isAvailable(item, availableProducts);
           final hasUnavailableProducts = !items.every(isProductAvailable);
+          // Con la lista cargando no se compara el stock: puede estar viejo.
+          final exceedsStock =
+              !isLoadingProducts &&
+              items.any((i) => _exceedsStock(i, availableProducts));
+          final String? blockedMessage = hasUnavailableProducts
+              ? 'Elimina los productos no disponibles para continuar.'
+              : exceedsStock
+              ? 'Ajusta las cantidades marcadas para continuar.'
+              : null;
 
           return Column(
             children: [
@@ -203,7 +222,7 @@ class _CustomerCartPageState extends State<CustomerCartPage> {
 
               CartCheckoutBar(
                 total: state.total,
-                hasUnavailableProducts: hasUnavailableProducts,
+                blockedMessage: blockedMessage,
                 isValidating: _isValidating,
                 onCheckout: _checkout,
               ),

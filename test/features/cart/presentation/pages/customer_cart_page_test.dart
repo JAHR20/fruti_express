@@ -552,5 +552,71 @@ void main() {
         verify(() => productsCubit.loadProductsByBranch('b1')).called(2);
       },
     );
+    testWidgets(
+      'una cantidad mayor al stock se marca con lo que queda y bloquea el cobro',
+      (tester) async {
+        load(available: [_product('p1', stock: 1), _product('p2')]);
+        await pumpPage(tester);
+        await tester.pump();
+
+        expect(
+          _inTile('Manzana', find.textContaining('Solo quedan')),
+          findsOneWidget,
+        );
+        expect(
+          _inTile('Pera', find.textContaining('Solo quedan')),
+          findsNothing,
+        );
+        expect(
+          find.text('Ajusta las cantidades marcadas para continuar.'),
+          findsOneWidget,
+        );
+        expect(tester.widget<ElevatedButton>(checkoutButton).onPressed, isNull);
+      },
+    );
+
+    testWidgets('una cantidad igual al stock sí deja continuar', (
+      tester,
+    ) async {
+      load(available: [_product('p1', stock: 2), _product('p2', stock: 3)]);
+      await pumpPage(tester);
+      await tester.pump();
+
+      expect(find.textContaining('Solo quedan'), findsNothing);
+      expect(
+        tester.widget<ElevatedButton>(checkoutButton).onPressed,
+        isNotNull,
+      );
+    });
+
+    testWidgets('si al pagar el stock bajó, no abre el checkout y avisa', (
+      tester,
+    ) async {
+      load();
+      onLoadProducts((call) async {
+        if (call == 2) {
+          products.emit(
+            CustomerProductsState(
+              products: [_product('p1', stock: 1), _product('p2')],
+            ),
+          );
+        }
+      });
+      await pumpPage(tester);
+      await tester.pump();
+
+      await tester.tap(checkoutButton);
+      await tester.pumpAndSettle();
+
+      expect(find.text('pantalla de checkout'), findsNothing);
+      expect(
+        find.textContaining('superan el stock disponible'),
+        findsOneWidget,
+      );
+      expect(
+        _inTile('Manzana', find.textContaining('Solo quedan')),
+        findsOneWidget,
+      );
+    });
   });
 }

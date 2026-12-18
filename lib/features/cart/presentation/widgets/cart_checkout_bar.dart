@@ -2,15 +2,15 @@ import 'package:material_ui/material_ui.dart';
 import 'package:fruti_express_jahr_admin/core/utils/currency_formatter.dart';
 
 class CartCheckoutBar extends StatelessWidget {
-    final int total;
-  final bool hasUnavailableProducts;
+  final int total;
+  final String? blockedMessage;
   final bool isValidating;
   final VoidCallback onCheckout;
 
   const CartCheckoutBar({
     super.key,
     required this.total,
-    required this.hasUnavailableProducts,
+    required this.blockedMessage,
     required this.onCheckout,
     this.isValidating = false,
   });
@@ -61,7 +61,7 @@ class CartCheckoutBar extends StatelessWidget {
             const SizedBox(height: 24),
 
             // Advertencia de productos agotados
-            if (hasUnavailableProducts)
+            if (blockedMessage != null)
               Padding(
                 padding: const EdgeInsets.only(bottom: 16.0),
                 child: Row(
@@ -74,7 +74,7 @@ class CartCheckoutBar extends StatelessWidget {
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        'Elimina los productos no disponibles para continuar.',
+                        blockedMessage!,
                         style: TextStyle(
                           color: colorTheme.primary,
                           fontSize: 13,
@@ -99,7 +99,7 @@ class CartCheckoutBar extends StatelessWidget {
                     borderRadius: BorderRadius.circular(30),
                   ),
                 ),
-                onPressed: hasUnavailableProducts || isValidating
+                onPressed: blockedMessage != null || isValidating
                     ? null
                     : onCheckout,
                 child: isValidating
@@ -116,7 +116,7 @@ class CartCheckoutBar extends StatelessWidget {
                         style: TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.bold,
-                          color: hasUnavailableProducts
+                          color: blockedMessage != null
                               ? colorTheme.surfaceContainerHigh
                               : colorTheme.onPrimaryContainer,
                         ),
