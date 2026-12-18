@@ -25,7 +25,10 @@ class CartItemTile extends StatelessWidget {
   String _formatWeight(int grams) {
     if (grams >= 1000) {
       double kilos = grams / 1000;
-      String kilosStr = kilos.toStringAsFixed(3).replaceAll(RegExp(r'0*$'), '').replaceAll(RegExp(r'\.$'), '');
+      String kilosStr = kilos
+          .toStringAsFixed(3)
+          .replaceAll(RegExp(r'0*$'), '')
+          .replaceAll(RegExp(r'\.$'), '');
       return '$kilosStr Kg';
     }
     return '${grams}g';
@@ -53,6 +56,8 @@ class CartItemTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final isGram = item.measurementUnit == MeasurementUnit.gram;
     final colorTheme = Theme.of(context).colorScheme;
+    final exceedsStock =
+        isAvailable && product != null && item.quantity > product!.stock;
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
       padding: const EdgeInsets.all(12),
@@ -84,21 +89,25 @@ class CartItemTile extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: 16),
-                
+
                 // Detalles
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Padding(
-                        padding: const EdgeInsets.only(right: 30.0), // Espacio para el ícono de basura
+                        padding: const EdgeInsets.only(
+                          right: 30.0,
+                        ), // Espacio para el ícono de basura
                         child: Text(
                           item.name,
                           style: TextStyle(
                             fontWeight: FontWeight.bold,
                             fontSize: 16,
                             color: colorTheme.onSurface,
-                            decoration: !isAvailable ? TextDecoration.lineThrough : null,
+                            decoration: !isAvailable
+                                ? TextDecoration.lineThrough
+                                : null,
                           ),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
@@ -106,13 +115,24 @@ class CartItemTile extends StatelessWidget {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        isGram ? _formatWeight(item.quantity) : '${item.quantity} pza',
+                        isGram
+                            ? _formatWeight(item.quantity)
+                            : '${item.quantity} pza',
                         style: TextStyle(
                           color: colorTheme.onSurfaceVariant,
                           fontSize: 13,
                           fontWeight: FontWeight.w500,
                         ),
                       ),
+                      if (exceedsStock)
+                        Text(
+                          'Solo quedan ${product!.measurementUnit.format(product!.stock)}',
+                          style: TextStyle(
+                            color: colorTheme.error,
+                            fontSize: 12,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
                       const SizedBox(height: 12),
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -136,13 +156,16 @@ class CartItemTile extends StatelessWidget {
                 ),
               ],
             ),
-            
+
             // Ícono de Basura posicionado arriba a la derecha
             Positioned(
               top: 0,
               right: 0,
               child: InkWell(
-                onTap: isProcessing ? null : () => context.read<CartCubit>().removeItem(item.productId),
+                onTap: isProcessing
+                    ? null
+                    : () =>
+                          context.read<CartCubit>().removeItem(item.productId),
                 borderRadius: BorderRadius.circular(12),
                 child: Container(
                   padding: const EdgeInsets.all(6),
@@ -171,10 +194,15 @@ class CartItemTile extends StatelessWidget {
       children: [
         // Botón Menos (Gris)
         InkWell(
-          onTap: isProcessing ? null : () {
-            final subtraction = isGram ? 1000 : 1;
-            context.read<CartCubit>().updateQuantity(item.productId, item.quantity - subtraction);
-          },
+          onTap: isProcessing
+              ? null
+              : () {
+                  final subtraction = isGram ? 1000 : 1;
+                  context.read<CartCubit>().updateQuantity(
+                    item.productId,
+                    item.quantity - subtraction,
+                  );
+                },
           borderRadius: BorderRadius.circular(20),
           child: Container(
             width: 28,
@@ -183,30 +211,40 @@ class CartItemTile extends StatelessWidget {
               color: colorTheme.secondary,
               shape: BoxShape.circle,
             ),
-            child: Icon(Icons.remove, size: 18, color: colorTheme.onPrimaryContainer),
+            child: Icon(
+              Icons.remove,
+              size: 18,
+              color: colorTheme.onPrimaryContainer,
+            ),
           ),
         ),
-        
+
         // Número central
         GestureDetector(
-          onTap: isProcessing ? null : () async {
-            if (isGram) {
-              final newGrams = await showDialog<int>(
-                context: context,
-                builder: (context) => QuantitySelectorDialog(
-                  productName: item.name,
-                  pricePerKilo: item.unitPrice,
-                ),
-              );
-              if (newGrams != null && newGrams > 0 && context.mounted) {
-                _updateQuantityIfStockAllows(context, newGrams);
-              }
-            }
-          },
+          onTap: isProcessing
+              ? null
+              : () async {
+                  if (isGram) {
+                    final newGrams = await showDialog<int>(
+                      context: context,
+                      builder: (context) => QuantitySelectorDialog(
+                        productName: item.name,
+                        pricePerKilo: item.unitPrice,
+                      ),
+                    );
+                    if (newGrams != null && newGrams > 0 && context.mounted) {
+                      _updateQuantityIfStockAllows(context, newGrams);
+                    }
+                  }
+                },
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 12),
             child: isProcessing
-                ? const SizedBox(height: 16, width: 16, child: CircularProgressIndicator(strokeWidth: 2))
+                ? const SizedBox(
+                    height: 16,
+                    width: 16,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
                 : Text(
                     isGram ? _formatWeight(item.quantity) : '${item.quantity}',
                     style: TextStyle(
@@ -220,10 +258,15 @@ class CartItemTile extends StatelessWidget {
 
         // Botón Más (Verde)
         InkWell(
-          onTap: isProcessing ? null : () {
-            final addition = isGram ? 1000 : 1;
-            _updateQuantityIfStockAllows(context, item.quantity + addition);
-          },
+          onTap: isProcessing
+              ? null
+              : () {
+                  final addition = isGram ? 1000 : 1;
+                  _updateQuantityIfStockAllows(
+                    context,
+                    item.quantity + addition,
+                  );
+                },
           borderRadius: BorderRadius.circular(20),
           child: Container(
             width: 28,
@@ -232,14 +275,18 @@ class CartItemTile extends StatelessWidget {
               color: colorTheme.primary, // Verde vibrante
               shape: BoxShape.circle,
             ),
-            child: Icon(Icons.add, size: 18, color: colorTheme.onPrimaryContainer),
+            child: Icon(
+              Icons.add,
+              size: 18,
+              color: colorTheme.onPrimaryContainer,
+            ),
           ),
         ),
       ],
     );
   }
 
-  Widget _buildUnavailableBadge( BuildContext context) {
+  Widget _buildUnavailableBadge(BuildContext context) {
     return Text(
       'Agotado',
       style: TextStyle(

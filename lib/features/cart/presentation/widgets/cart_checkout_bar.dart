@@ -1,16 +1,18 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:go_router/go_router.dart';
 import 'package:fruti_express_jahr_admin/core/utils/currency_formatter.dart';
-import 'package:fruti_express_jahr_admin/features/orders/presentation/router/order_routes.dart';
 
 class CartCheckoutBar extends StatelessWidget {
   final int total;
-  final bool hasUnavailableProducts;
+  final String? blockedMessage;
+  final bool isValidating;
+  final VoidCallback onCheckout;
 
   const CartCheckoutBar({
     super.key,
     required this.total,
-    required this.hasUnavailableProducts,
+    required this.blockedMessage,
+    required this.onCheckout,
+    this.isValidating = false,
   });
 
   @override
@@ -33,7 +35,6 @@ class CartCheckoutBar extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            
             // Fila de Subtotal
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -51,7 +52,8 @@ class CartCheckoutBar extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 20,
                     fontWeight: FontWeight.bold,
-                    color: colorTheme.secondaryContainer, // Naranja exacto de tu diseño
+                    color: colorTheme
+                        .secondaryContainer, // Naranja exacto de tu diseño
                   ),
                 ),
               ],
@@ -59,16 +61,20 @@ class CartCheckoutBar extends StatelessWidget {
             const SizedBox(height: 24),
 
             // Advertencia de productos agotados
-            if (hasUnavailableProducts)
+            if (blockedMessage != null)
               Padding(
                 padding: const EdgeInsets.only(bottom: 16.0),
                 child: Row(
                   children: [
-                    Icon(Icons.warning_amber_rounded, size: 20, color: colorTheme.secondaryContainer),
+                    Icon(
+                      Icons.warning_amber_rounded,
+                      size: 20,
+                      color: colorTheme.secondaryContainer,
+                    ),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        'Elimina los productos no disponibles para continuar.',
+                        blockedMessage!,
                         style: TextStyle(
                           color: colorTheme.primary,
                           fontSize: 13,
@@ -93,17 +99,28 @@ class CartCheckoutBar extends StatelessWidget {
                     borderRadius: BorderRadius.circular(30),
                   ),
                 ),
-                onPressed: hasUnavailableProducts
+                onPressed: blockedMessage != null || isValidating
                     ? null
-                    : () => context.pushNamed(OrderRoutes.checkoutName),
-                child: Text(
-                  'Checkout',
-                  style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                    color: hasUnavailableProducts ? colorTheme.surfaceContainerHigh : colorTheme.onPrimaryContainer,
-                  ),
-                ),
+                    : onCheckout,
+                child: isValidating
+                    ? SizedBox(
+                        height: 24,
+                        width: 24,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2.5,
+                          color: colorTheme.surfaceContainerHigh,
+                        ),
+                      )
+                    : Text(
+                        'Checkout',
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                          color: blockedMessage != null
+                              ? colorTheme.surfaceContainerHigh
+                              : colorTheme.onPrimaryContainer,
+                        ),
+                      ),
               ),
             ),
           ],
