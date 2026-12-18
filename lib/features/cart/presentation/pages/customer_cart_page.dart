@@ -1,3 +1,4 @@
+import 'package:fruti_express_jahr_admin/features/cart/domain/entities/cart_item.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:fruti_express_jahr_admin/core/widgets/animated_empty_state.dart';
@@ -27,7 +28,7 @@ class CustomerCartPage extends StatelessWidget {
         ),
         actions: [
           IconButton(
-            icon: Icon(Icons.delete_sweep, color: colorTheme.error,),
+            icon: Icon(Icons.delete_sweep, color: colorTheme.error),
             onPressed: () {
               showDialog(
                 context: context,
@@ -36,7 +37,7 @@ class CustomerCartPage extends StatelessWidget {
                   message:
                       '¿Estás seguro de que deseas eliminar todos los productos del carrito?',
                   confirmText: 'Vaciar',
-                  confirmColor: colorTheme.error, 
+                  confirmColor: colorTheme.error,
                   onConfirm: () {
                     context.read<CartCubit>().clearCart();
                   },
@@ -50,7 +51,9 @@ class CustomerCartPage extends StatelessWidget {
         builder: (context, state) {
           if (state.isLoading && state.items.isEmpty) {
             return Center(
-              child: CircularProgressIndicator(color:  colorTheme.secondaryContainer),
+              child: CircularProgressIndicator(
+                color: colorTheme.secondaryContainer,
+              ),
             );
           }
 
@@ -67,13 +70,15 @@ class CustomerCartPage extends StatelessWidget {
             return const AnimatedEmptyState(
               icon: Icon(Icons.shopping_cart_outlined),
               title: 'Carrito vacío',
-              subtitle:
-                  'Agrega productos al carrito para que aparezcan aquí.',
+              subtitle: 'Agrega productos al carrito para que aparezcan aquí.',
             );
           }
 
           final items = state.items;
-          bool hasUnavailableProducts = false;
+          bool isProductAvailable(CartItem item) =>
+              isLoadingProducts ||
+              availableProducts.any((p) => p.id == item.productId);
+          final hasUnavailableProducts = !items.every(isProductAvailable);
 
           return Column(
             children: [
@@ -101,11 +106,7 @@ class CustomerCartPage extends StatelessWidget {
                     final product = productMatches.isNotEmpty
                         ? productMatches.first
                         : null;
-                    final isAvailable = isLoadingProducts || product != null;
-
-                    if (!isAvailable) {
-                      hasUnavailableProducts = true;
-                    }
+                    final isAvailable = isProductAvailable(item);
 
                     return CartItemTile(
                       item: item,
