@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fruti_express_jahr_admin/core/utils/currency_formatter.dart';
@@ -69,6 +71,9 @@ void main() {
     when(() => cartCubit.clearCart()).thenAnswer((_) async {});
     when(() => cartCubit.removeItem(any())).thenAnswer((_) async {});
     when(() => cartCubit.updateQuantity(any(), any())).thenAnswer((_) async {});
+    when(
+      () => productsCubit.loadProductsByBranch(any()),
+    ).thenAnswer((_) async {});
   });
 
   tearDown(() async {
@@ -424,5 +429,128 @@ void main() {
       expect(find.text('pantalla de checkout'), findsNothing);
       expect(find.text('Mi Carrito'), findsOneWidget);
     });
+  });
+
+  group('actualización de productos', () {
+    // Anota cada llamada a loadProductsByBranch; la acción puede cambiar el
+    // estado de los productos, como lo haría la recarga real.
+    void onLoadProducts(Future<void> Function(int call) action) {
+      var calls = 0;
+      when(
+        () => productsCubit.loadProductsByBranch(any()),
+      ).thenAnswer((_) async => action(++calls));
+    }
+
+    testWidgets('al abrir el carrito recarga los productos de la sucursal', (
+      tester,
+    ) async {
+      load();
+      await pumpPage(tester);
+      await tester.pump();
+
+      verify(() => productsCubit.loadProductsByBranch('b1')).called(1);
+    });
+
+    testWidgets('un carrito vacío no recarga nada', (tester) async {
+      load(items: const []);
+      await pumpPage(tester);
+      await tester.pump();
+
+      verifyNever(() => productsCubit.loadProductsByBranch(any()));
+    });
+
+    testWidgets(
+      'al pagar vuelve a cargar los productos y, si todo sigue disponible, abre el checkout',
+      (tester) async {
+        load();
+        await pumpPage(tester);
+        await tester.pump();
+
+        await tester.tap(checkoutButton);
+        await tester.pumpAndSettle();
+
+        verify(() => productsCubit.loadProductsByBranch('b1')).called(2);
+        expect(find.text('pantalla de checkout'), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'si al pagar un producto ya no está, no abre el checkout y avisa',
+      (tester) async {
+        load();
+        onLoadProducts((call) async {
+          if (call == 2) {
+            products.emit(CustomerProductsState(products: [_product('p1')]));
+          }
+        });
+        await pumpPage(tester);
+        await tester.pump();
+
+        await tester.tap(checkoutButton);
+        await tester.pumpAndSettle();
+
+        expect(find.text('pantalla de checkout'), findsNothing);
+        expect(find.textContaining('ya no están disponibles'), findsOneWidget);
+        expect(_inTile('Pera', find.text('Agotado')), findsOneWidget);
+        expect(tester.widget<ElevatedButton>(checkoutButton).onPressed, isNull);
+      },
+    );
+
+    testWidgets(
+      'si falla la recarga al pagar, no abre el checkout y muestra el error',
+      (tester) async {
+        load();
+        onLoadProducts((call) async {
+          if (call == 2) {
+            products.emit(
+              CustomerProductsState(
+                products: [_product('p1'), _product('p2')],
+                errorMessage: 'Sin conexión.',
+              ),
+            );
+          }
+        });
+        await pumpPage(tester);
+        await tester.pump();
+
+        await tester.tap(checkoutButton);
+        await tester.pumpAndSettle();
+
+        expect(find.text('pantalla de checkout'), findsNothing);
+        expect(find.text('Sin conexión.'), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'mientras revisa, el botón muestra progreso y no se puede tocar otra vez',
+      (tester) async {
+        load();
+        final reloading = Completer<void>();
+        onLoadProducts(
+          (call) => call == 2 ? reloading.future : Future<void>.value(),
+        );
+        await pumpPage(tester);
+        await tester.pump();
+
+        await tester.tap(checkoutButton);
+        await tester.pump();
+
+        final button = find.byType(ElevatedButton);
+        expect(tester.widget<ElevatedButton>(button).onPressed, isNull);
+        expect(
+          find.descendant(
+            of: button,
+            matching: find.byType(CircularProgressIndicator),
+          ),
+          findsOneWidget,
+        );
+
+        reloading.complete();
+        await tester.pumpAndSettle();
+
+        expect(find.text('pantalla de checkout'), findsOneWidget);
+        verify(() => productsCubit.loadProductsByBranch('b1')).called(2);
+      },
+    );
   });
 }
