@@ -1,3 +1,4 @@
+import 'package:fruti_express_jahr_admin/core/enums/payment_method_type.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:fruti_express_jahr_admin/core/utils/currency_formatter.dart';
 import 'package:fruti_express_jahr_admin/features/customer_home/presentation/router/customer_shell_routes.dart';
@@ -28,28 +29,24 @@ class _OrderSuccessfulPageState extends State<OrderSuccessfulPage>
       duration: const Duration(milliseconds: 900),
     );
 
-    // Animación de rebote elástico para el icono de éxito
     _scaleAnimation = CurvedAnimation(
       parent: _controller,
       curve: const Interval(0.0, 0.6, curve: Curves.elasticOut),
     );
 
-    // Animación de desvanecimiento para el contenido
     _fadeAnimation = CurvedAnimation(
       parent: _controller,
       curve: const Interval(0.3, 1.0, curve: Curves.easeOut),
     );
 
-    // Animación de deslizamiento vertical de abajo hacia arriba
-    _slideAnimation = Tween<Offset>(
-      begin: const Offset(0, 0.25),
-      end: Offset.zero,
-    ).animate(CurvedAnimation(
-      parent: _controller,
-      curve: const Interval(0.3, 1.0, curve: Curves.easeOutCubic),
-    ));
+    _slideAnimation =
+        Tween<Offset>(begin: const Offset(0, 0.25), end: Offset.zero).animate(
+          CurvedAnimation(
+            parent: _controller,
+            curve: const Interval(0.3, 1.0, curve: Curves.easeOutCubic),
+          ),
+        );
 
-    // Disparamos la animación al cargar la pantalla
     _controller.forward();
   }
 
@@ -59,9 +56,34 @@ class _OrderSuccessfulPageState extends State<OrderSuccessfulPage>
     super.dispose();
   }
 
+  ({String title, String message, String totalLabel}) _texts() {
+    return switch (widget.order.paymentMethod) {
+      PaymentMethodType.cashOnDelivery => (
+        title: '¡Pedido Recibido!',
+        message:
+            'Tu pedido está esperando que la sucursal lo acepte. '
+            'Pagarás al recibirlo.',
+        totalLabel: 'Total a pagar:',
+      ),
+      PaymentMethodType.mercadoPago => (
+        title: '¡Pedido Confirmado!',
+        message:
+            'Hemos recibido tu pedido de Fruti Express y ya estamos '
+            'preparándolo.',
+        totalLabel: 'Total pagado:',
+      ),
+      null => (
+        title: '¡Pedido Recibido!',
+        message: 'Hemos recibido tu pedido de Fruti Express.',
+        totalLabel: 'Total:',
+      ),
+    };
+  }
+
   @override
   Widget build(BuildContext context) {
     var colorTheme = Theme.of(context).colorScheme;
+    final texts = _texts();
     return Scaffold(
       body: SafeArea(
         child: Padding(
@@ -70,7 +92,7 @@ class _OrderSuccessfulPageState extends State<OrderSuccessfulPage>
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               const Spacer(),
-              
+
               // 1. Icono con animación de escala y rebote
               ScaleTransition(
                 scale: _scaleAnimation,
@@ -97,7 +119,7 @@ class _OrderSuccessfulPageState extends State<OrderSuccessfulPage>
                   child: Column(
                     children: [
                       Text(
-                        '¡Pedido Confirmado!',
+                        texts.title,
                         style: TextStyle(
                           fontSize: 28,
                           fontWeight: FontWeight.bold,
@@ -106,7 +128,7 @@ class _OrderSuccessfulPageState extends State<OrderSuccessfulPage>
                       ),
                       const SizedBox(height: 12),
                       Text(
-                        'Hemos recibido tu pedido de Fruti Express y ya estamos preparándolo.',
+                        texts.message,
                         textAlign: TextAlign.center,
                         style: TextStyle(
                           fontSize: 16,
@@ -144,9 +166,9 @@ class _OrderSuccessfulPageState extends State<OrderSuccessfulPage>
                             Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                const Text(
-                                  'Total pagado:',
-                                  style: TextStyle(fontSize: 16),
+                                Text(
+                                  texts.totalLabel,
+                                  style: const TextStyle(fontSize: 16),
                                 ),
                                 Text(
                                   widget.order.total.toCurrencyFormat,
