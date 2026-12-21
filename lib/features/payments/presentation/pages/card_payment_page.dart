@@ -1,4 +1,6 @@
 import 'package:material_ui/material_ui.dart';
+// ignore: deprecated_member_use
+import 'package:flutter/material.dart' as legacy;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:fruti_express_jahr_admin/core/di/injection_container.dart';
 import 'package:fruti_express_jahr_admin/core/services/secure_screen.dart';
@@ -249,26 +251,32 @@ class _CardPaymentViewState extends State<_CardPaymentView>
                       ),
                     ),
                     const SizedBox(height: 16),
-                    CardNumberField(
-                      controller: _cardNumber,
-                      enabled: !busy,
-                      onBinChanged: _loadPaymentMetadata,
+                    _LegacyMaterial(
+                      child: CardNumberField(
+                        controller: _cardNumber,
+                        enabled: !busy,
+                        onBinChanged: _loadPaymentMetadata,
+                      ),
                     ),
                     const SizedBox(height: 16),
                     Row(
                       children: [
                         Expanded(
-                          child: ExpirationDateField(
-                            controller: _expirationDate,
-                            enabled: !busy,
+                          child: _LegacyMaterial(
+                            child: ExpirationDateField(
+                              controller: _expirationDate,
+                              enabled: !busy,
+                            ),
                           ),
                         ),
                         const SizedBox(width: 16),
                         Expanded(
-                          child: SecurityCodeField(
-                            controller: _securityCode,
-                            expectedLength: _securityCodeLength,
-                            enabled: !busy,
+                          child: _LegacyMaterial(
+                            child: SecurityCodeField(
+                              controller: _securityCode,
+                              expectedLength: _securityCodeLength,
+                              enabled: !busy,
+                            ),
                           ),
                         ),
                       ],
@@ -301,6 +309,24 @@ class _CardPaymentViewState extends State<_CardPaymentView>
           ],
         );
       },
+    );
+  }
+}
+
+class _LegacyMaterial extends StatelessWidget {
+  final Widget child;
+  const _LegacyMaterial({required this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    // Agrega los textos del Material de Flutter sin quitar los de la app.
+    return legacy.Localizations.override(
+      context: context,
+      delegates: const [legacy.DefaultMaterialLocalizations.delegate],
+      child: legacy.Material(
+        type: legacy.MaterialType.transparency,
+        child: child,
+      ),
     );
   }
 }
