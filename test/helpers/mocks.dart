@@ -1,5 +1,6 @@
 import 'package:fruti_express_jahr_admin/features/addresses/data/datasources/address_remote_datasource.dart';
 import 'package:fruti_express_jahr_admin/features/addresses/domain/repositories/address_repository.dart';
+import 'package:fruti_express_jahr_admin/features/auth/presentation/cubits/auth_cubit.dart';
 import 'package:fruti_express_jahr_admin/features/banners/data/datasources/promo_banner_remote_datasource.dart';
 import 'package:fruti_express_jahr_admin/features/banners/domain/repositories/promo_banner_repository.dart';
 import 'package:fruti_express_jahr_admin/features/branches/data/datasources/branch_remote_datasource.dart';
@@ -92,6 +93,8 @@ class MockCategory extends Mock implements Category {}
 class MockContactService extends Mock implements ContactService {}
 
 class MockDriverOrdersCubit extends Mock implements DriverOrdersCubit {}
+
+class MockAuthCubit extends Mock implements AuthCubit {}
 
 SupabaseClient buildMockSupabaseClient() {
   final client = MockSupabaseClient();

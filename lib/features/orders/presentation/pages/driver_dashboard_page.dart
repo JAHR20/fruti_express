@@ -44,6 +44,11 @@ class _DriverDashboardPageState extends State<DriverDashboardPage> {
     Navigator.of(context).pop();
   }
 
+  Future<void> _refresh() async {
+    final profile = (context.read<AuthCubit>().state as AuthAuthenticated).user;
+    _cubit?.startWatching(profile.id);
+  }
+
   String get _title => switch (_section) {
     DriverSection.orders => 'Mis Pedidos',
     DriverSection.summary => 'Resumen del Día',
@@ -115,6 +120,7 @@ class _DriverDashboardPageState extends State<DriverDashboardPage> {
         activeOrderId: actionOrderId,
         contactService: sl<ContactService>(),
         onDepartForDelivery: (id) => _cubit?.departForDelivery(id),
+        onRefresh: _refresh,
       ),
       DriverSection.summary => DriverSummaryPage(orders: orders),
       DriverSection.profile => BlocProvider(
