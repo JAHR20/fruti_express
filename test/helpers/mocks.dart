@@ -4,6 +4,7 @@ import 'package:fruti_express_jahr_admin/features/banners/data/datasources/promo
 import 'package:fruti_express_jahr_admin/features/banners/domain/repositories/promo_banner_repository.dart';
 import 'package:fruti_express_jahr_admin/features/branches/data/datasources/branch_remote_datasource.dart';
 import 'package:fruti_express_jahr_admin/features/branches/domain/repositories/branch_repository.dart';
+import 'package:fruti_express_jahr_admin/features/cart/domain/entities/cart_item.dart';
 import 'package:fruti_express_jahr_admin/features/cart/presentation/cubits/cart_cubit.dart';
 import 'package:fruti_express_jahr_admin/features/categories/data/datasources/category_remote_datasource.dart';
 import 'package:fruti_express_jahr_admin/features/categories/domain/repositories/category_repository.dart';
@@ -12,6 +13,7 @@ import 'package:fruti_express_jahr_admin/features/inventory/domain/repositories/
 import 'package:fruti_express_jahr_admin/features/orders/domain/entities/order.dart';
 import 'package:fruti_express_jahr_admin/features/payments/presentation/cubits/payment_verification_cubit.dart';
 import 'package:fruti_express_jahr_admin/features/products/data/datasources/product_remote_datasource.dart';
+import 'package:fruti_express_jahr_admin/features/products/domain/entities/product.dart';
 import 'package:fruti_express_jahr_admin/features/products/domain/repositories/product_repository.dart';
 import 'package:fruti_express_jahr_admin/features/shipping/data/datasources/shipping_remote_datasource.dart';
 import 'package:fruti_express_jahr_admin/features/shipping/domain/repositories/shipping_repository.dart';
@@ -72,6 +74,10 @@ class MockPaymentVerificationCubit extends Mock
 class MockCartCubit extends Mock implements CartCubit {}
 
 class MockOrder extends Mock implements Order {}
+
+class MockProduct extends Mock implements Product {}
+
+class FakeCartItem extends Fake implements CartItem {}
 
 SupabaseClient buildMockSupabaseClient() {
   final client = MockSupabaseClient();
