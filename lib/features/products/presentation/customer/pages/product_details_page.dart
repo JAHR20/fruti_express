@@ -28,6 +28,7 @@ class ProductDetailsPage extends StatefulWidget {
 class _ProductDetailsPageState extends State<ProductDetailsPage> {
   late int _selectedQuantity;
   late bool _isGram;
+  bool _isAdding = false;
 
   @override
   void initState() {
@@ -77,11 +78,17 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
     }
   }
 
-  void _addToCart() {
+  Future<void> _addToCart() async {
+    if (_isAdding) return;
+    _isAdding = true;
+
     final colorScheme = Theme.of(context).colorScheme;
+    final messenger = ScaffoldMessenger.of(context);
+    final navigator = Navigator.of(context);
+    final cart = context.read<CartCubit>();
 
     // Aseguramos que la sucursal quede registrada en el cubit
-    context.read<CartCubit>().setActiveBranch(widget.branchId);
+    cart.setActiveBranch(widget.branchId);
 
     final cartItem = CartItem(
       productId: widget.product.id!,
@@ -93,18 +100,29 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
       quantity: _selectedQuantity,
     );
 
-    context.read<CartCubit>().addItem(cartItem);
+    final error = await cart.addItem(cartItem);
+    _isAdding = false;
+    if (!mounted) return;
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          'Producto agregado al carrito',
-          style: TextStyle(color: colorScheme.onPrimary),
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(
+            error ?? 'Producto agregado al carrito',
+            style: TextStyle(
+              color: error == null
+                  ? colorScheme.onPrimary
+                  : colorScheme.onError,
+            ),
+          ),
+          backgroundColor: error == null
+              ? colorScheme.primary
+              : colorScheme.error,
         ),
-        backgroundColor: colorScheme.primary,
-      ),
-    );
-    Navigator.of(context).pop();
+      );
+
+    if (error == null) navigator.pop();
   }
 
   @override
@@ -115,7 +133,7 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
         : _selectedQuantity.toDouble();
     final int totalPrice = (widget.product.currentPrice * unitMultiplier)
         .round();
-    final bool isOutOfStock = widget.product.stock <= 0;
+    final bool isOutOfStock = widget.product.stock < (_isGram ? 1000 : 1);
 
     return Scaffold(
       backgroundColor: colorScheme.surface,
