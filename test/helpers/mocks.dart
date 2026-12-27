@@ -8,6 +8,7 @@ import 'package:fruti_express_jahr_admin/features/cart/domain/entities/cart_item
 import 'package:fruti_express_jahr_admin/features/cart/presentation/cubits/cart_cubit.dart';
 import 'package:fruti_express_jahr_admin/features/categories/data/datasources/category_remote_datasource.dart';
 import 'package:fruti_express_jahr_admin/features/categories/domain/repositories/category_repository.dart';
+import 'package:fruti_express_jahr_admin/features/categories/presentation/cubits/category_cubit.dart';
 import 'package:fruti_express_jahr_admin/features/inventory/data/datasources/inventory_remote_datasource.dart';
 import 'package:fruti_express_jahr_admin/features/inventory/domain/repositories/inventory_repository.dart';
 import 'package:fruti_express_jahr_admin/features/orders/domain/entities/order.dart';
@@ -15,6 +16,7 @@ import 'package:fruti_express_jahr_admin/features/payments/presentation/cubits/p
 import 'package:fruti_express_jahr_admin/features/products/data/datasources/product_remote_datasource.dart';
 import 'package:fruti_express_jahr_admin/features/products/domain/entities/product.dart';
 import 'package:fruti_express_jahr_admin/features/products/domain/repositories/product_repository.dart';
+import 'package:fruti_express_jahr_admin/features/products/presentation/customer/cubits/customer_products_cubit.dart';
 import 'package:fruti_express_jahr_admin/features/shipping/data/datasources/shipping_remote_datasource.dart';
 import 'package:fruti_express_jahr_admin/features/shipping/domain/repositories/shipping_repository.dart';
 import 'package:fruti_express_jahr_admin/features/users/data/datasources/user_remote_datasource.dart';
@@ -78,6 +80,11 @@ class MockOrder extends Mock implements Order {}
 class MockProduct extends Mock implements Product {}
 
 class FakeCartItem extends Fake implements CartItem {}
+
+class MockCategoryCubit extends Mock implements CategoryCubit {}
+
+class MockCustomerProductsCubit extends Mock
+    implements CustomerProductsCubit {}
 
 SupabaseClient buildMockSupabaseClient() {
   final client = MockSupabaseClient();
