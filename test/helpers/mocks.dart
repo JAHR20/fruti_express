@@ -7,6 +7,7 @@ import 'package:fruti_express_jahr_admin/features/branches/domain/repositories/b
 import 'package:fruti_express_jahr_admin/features/cart/domain/entities/cart_item.dart';
 import 'package:fruti_express_jahr_admin/features/cart/presentation/cubits/cart_cubit.dart';
 import 'package:fruti_express_jahr_admin/features/categories/data/datasources/category_remote_datasource.dart';
+import 'package:fruti_express_jahr_admin/features/categories/domain/entities/category.dart';
 import 'package:fruti_express_jahr_admin/features/categories/domain/repositories/category_repository.dart';
 import 'package:fruti_express_jahr_admin/features/categories/presentation/cubits/category_cubit.dart';
 import 'package:fruti_express_jahr_admin/features/inventory/data/datasources/inventory_remote_datasource.dart';
@@ -69,7 +70,6 @@ class MockPromoBannerRepository extends Mock implements PromoBannerRepository {}
 class MockPromoBannerRemoteDataSource extends Mock
     implements PromoBannerRemoteDataSource {}
 
-
 class MockPaymentVerificationCubit extends Mock
     implements PaymentVerificationCubit {}
 
@@ -83,8 +83,9 @@ class FakeCartItem extends Fake implements CartItem {}
 
 class MockCategoryCubit extends Mock implements CategoryCubit {}
 
-class MockCustomerProductsCubit extends Mock
-    implements CustomerProductsCubit {}
+class MockCustomerProductsCubit extends Mock implements CustomerProductsCubit {}
+
+class MockCategory extends Mock implements Category {}
 
 SupabaseClient buildMockSupabaseClient() {
   final client = MockSupabaseClient();
