@@ -25,6 +25,7 @@ class _ConfirmDeliverySheetState extends State<ConfirmDeliverySheet> {
   final _formKey = GlobalKey<FormState>();
   String? _photoPath;
   DeliveryFailureReason? _reason;
+  String? _error;
 
   bool get _isCash =>
       widget.order.paymentMethod == PaymentMethodType.cashOnDelivery;
@@ -47,14 +48,7 @@ class _ConfirmDeliverySheetState extends State<ConfirmDeliverySheet> {
     if (photo != null) setState(() => _photoPath = photo.path);
   }
 
-  void _showError(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(message),
-        backgroundColor: Theme.of(context).colorScheme.error,
-      ),
-    );
-  }
+  void _showError(String message) => setState(() => _error = message);
 
   Future<bool?> _askCancelConfirmation() {
     return showDialog<bool>(
@@ -83,6 +77,7 @@ class _ConfirmDeliverySheetState extends State<ConfirmDeliverySheet> {
   }
 
   Future<void> _confirm() async {
+    setState(() => _error = null);
     final cubit = context.read<DriverOrdersCubit>();
     final navigator = Navigator.of(context);
 
@@ -372,6 +367,10 @@ class _ConfirmDeliverySheetState extends State<ConfirmDeliverySheet> {
               ],
 
               const SizedBox(height: 24),
+              if (_error != null) ...[
+                const SizedBox(height: 16),
+                Text(_error!, style: TextStyle(color: colorScheme.error)),
+              ],
               SizedBox(
                 width: double.infinity,
                 height: 50,
@@ -439,7 +438,9 @@ class _ModeSelector extends StatelessWidget {
           children: [
             Icon(
               icon,
-              color: isActive ? color : colorScheme.shadow.withValues(alpha: 0.6),
+              color: isActive
+                  ? color
+                  : colorScheme.shadow.withValues(alpha: 0.6),
               size: 28,
             ),
             const SizedBox(height: 6),
@@ -447,7 +448,9 @@ class _ModeSelector extends StatelessWidget {
               label,
               textAlign: TextAlign.center,
               style: TextStyle(
-                color: isActive ? color : colorScheme.shadow.withValues(alpha: 0.6),
+                color: isActive
+                    ? color
+                    : colorScheme.shadow.withValues(alpha: 0.6),
                 fontWeight: isActive ? FontWeight.bold : FontWeight.normal,
                 fontSize: 12,
               ),
