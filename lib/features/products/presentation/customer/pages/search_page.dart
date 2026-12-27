@@ -83,7 +83,8 @@ class _SearchPageState extends State<SearchPage> {
             child: AnimatedEmptyState(
               icon: Icon(Icons.search),
               title: 'Busca tus favoritos',
-              subtitle: 'Escribe el nombre de la fruta o verdura\nque deseas encontrar.',
+              subtitle:
+                  'Escribe el nombre de la fruta o verdura\nque deseas encontrar.',
             ),
           ),
         ],
@@ -145,16 +146,24 @@ class _SearchPageState extends State<SearchPage> {
                   child: AnimatedEmptyState(
                     icon: const Icon(Icons.search_off_outlined),
                     title: 'Sin resultados',
-                    subtitle: 'No encontramos nada para "${_controller.text}".\nIntenta con otro término.',
+                    subtitle:
+                        'No encontramos nada para "${_controller.text}".\nIntenta con otro término.',
                   ),
                 ),
               ],
             ),
           );
         }
-        
+
         // Resultados con datos (asumiendo que ProductGrid maneja su propio scroll/refresh)
-        return const ProductGrid();
+        return RefreshIndicator(
+          color: colorScheme.primary,
+          onRefresh: handleRefresh,
+          child: const SingleChildScrollView(
+            physics: AlwaysScrollableScrollPhysics(),
+            child: ProductGrid(),
+          ),
+        );
       },
     );
   }

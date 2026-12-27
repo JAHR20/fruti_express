@@ -252,7 +252,7 @@ class ProductCard extends StatelessWidget {
                                 final cartCubit = context.read<CartCubit>();
                                 final cartState = cartCubit.state;
                                 final activeBranch =
-                                    cartState.branchId!.isNotEmpty
+                                    cartState.branchId?.isNotEmpty == true
                                     ? cartState.branchId
                                     : branchId;
 
@@ -270,6 +270,10 @@ class ProductCard extends StatelessWidget {
                                   measurementUnit: product.measurementUnit,
                                   branchId: activeBranch,
                                 );
+
+                                if (cartState.branchId == null) {
+                                  cartCubit.setActiveBranch(activeBranch);
+                                }
 
                                 final error = await cartCubit.addItem(newItem);
 
