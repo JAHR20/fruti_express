@@ -45,7 +45,7 @@ class DriverSummaryPage extends StatelessWidget {
           ),
           Text(
             _formattedDate(),
-            style: TextStyle(color: colorTheme.surfaceContainerHighest),
+            style: TextStyle(color: colorTheme.onSurfaceVariant),
           ),
           const SizedBox(height: 24),
 
@@ -96,13 +96,13 @@ class DriverSummaryPage extends StatelessWidget {
                   Icon(
                     Icons.local_shipping_outlined,
                     size: 64,
-                    color: colorTheme.surfaceContainerHighest,
+                    color: colorTheme.onSurfaceVariant,
                   ),
                   const SizedBox(height: 12),
                   Text(
                     'Aún no has completado entregas hoy',
                     style: TextStyle(
-                      color: colorTheme.surfaceContainerHighest,
+                      color: colorTheme.onSurfaceVariant,
                       fontSize: 15,
                     ),
                   ),
@@ -175,7 +175,7 @@ class _MetricCard extends StatelessWidget {
             textAlign: TextAlign.center,
             style: TextStyle(
               fontSize: 11,
-              color: Theme.of(context).colorScheme.surfaceContainerHighest,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
           ),
         ],
