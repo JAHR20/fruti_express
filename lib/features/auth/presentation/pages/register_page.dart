@@ -54,23 +54,26 @@ class _RegisterPageState extends State<RegisterPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF1E3A8A),
+      backgroundColor: Theme.of(context).colorScheme.primaryContainer,
       body: BlocConsumer<AuthCubit, AuthState>(
         listener: (context, state) {
           if (state case AuthError(:final message)) {
             ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text(message), backgroundColor: Colors.red),
+              SnackBar(
+                content: Text(message),
+                backgroundColor: Theme.of(context).colorScheme.error,
+              ),
             );
           }
 
           if (state case AuthEmailConfirmationPending()) {
             ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
+              SnackBar(
                 content: Text(
                   'Te enviamos un correo de confirmación. '
                   'Revísalo antes de iniciar sesión.',
                 ),
-                backgroundColor: Colors.green,
+                backgroundColor: Theme.of(context).colorScheme.primary,
                 duration: Duration(seconds: 5),
               ),
             );
@@ -84,13 +87,13 @@ class _RegisterPageState extends State<RegisterPage> {
             bottom: false,
             child: Column(
               children: [
-                const Padding(
+                Padding(
                   padding: EdgeInsets.symmetric(vertical: 24.0),
                   child: Center(
                     child: Icon(
                       Icons.hexagon_outlined,
                       size: 40,
-                      color: Colors.white,
+                      color: Theme.of(context).colorScheme.onPrimary,
                     ),
                   ),
                 ),
@@ -98,9 +101,11 @@ class _RegisterPageState extends State<RegisterPage> {
                 Expanded(
                   child: Container(
                     width: double.infinity,
-                    decoration: const BoxDecoration(color: Color(0xFFF8FAFC)),
+                    decoration: BoxDecoration(
+                      color: Theme.of(context).colorScheme.surface,
+                    ),
                     child: SingleChildScrollView(
-                      padding: const EdgeInsets.symmetric(
+                      padding: EdgeInsets.symmetric(
                         horizontal: 24.0,
                         vertical: 10.0,
                       ),
@@ -109,23 +114,23 @@ class _RegisterPageState extends State<RegisterPage> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Text(
+                            Text(
                               'REGISTRO',
                               style: TextStyle(
-                                color: Color(0xFF1E3A8A),
+                                color: Theme.of(context).colorScheme.primary,
                                 fontWeight: FontWeight.bold,
                                 fontSize: 12,
                               ),
                             ),
-                            const SizedBox(height: 8),
-                            const Text(
+                            SizedBox(height: 8),
+                            Text(
                               'Crear una cuenta',
                               style: TextStyle(
                                 fontSize: 28,
                                 fontWeight: FontWeight.bold,
                               ),
                             ),
-                            const SizedBox(height: 32),
+                            SizedBox(height: 32),
 
                             CustomTextField(
                               label: 'Email',
@@ -134,9 +139,8 @@ class _RegisterPageState extends State<RegisterPage> {
                               inputFormatters: [AppFormatters.email],
                               validator: Validators.email,
                               enabled: !isLoading,
-                              colorLabel: Colors.blue.shade900,
                             ),
-                            const SizedBox(height: 16),
+                            SizedBox(height: 16),
 
                             CustomTextField(
                               label: 'Contraseña',
@@ -145,60 +149,71 @@ class _RegisterPageState extends State<RegisterPage> {
                               controller: _passwordCtrl,
                               validator: Validators.registerPassword,
                               enabled: !isLoading,
-                              colorLabel: Colors.blue.shade900,
                             ),
-                            const SizedBox(height: 16),
+                            SizedBox(height: 16),
 
                             CustomTextField(
                               label: 'Confirmar Contraseña',
                               hintText: '********',
                               isPassword: true,
                               controller: _confirmPassCtrl,
-                              colorLabel: Colors.blue.shade900,
                               validator: (value) => Validators.confirmPassword(
                                 _passwordCtrl.text,
                                 value,
                               ),
                               enabled: !isLoading,
                             ),
-                            const SizedBox(height: 24),
+                            SizedBox(height: 24),
 
                             TermsCheckbox(
                               onChanged: (isChecked) {
                                 setState(() => _acceptsTerms = isChecked);
                               },
                             ),
-                            const SizedBox(height: 32),
+                            SizedBox(height: 32),
 
                             isLoading
-                                ? const Center(
+                                ? Center(
                                     child: CircularProgressIndicator(
-                                      color: Color(0xFF1E3A8A),
+                                      color: Theme.of(
+                                        context,
+                                      ).colorScheme.primary,
                                     ),
                                   )
                                 : PrimaryAuthButton(
                                     text: 'Registrarme',
-                                    backgroundColor: const Color(0xFF1E3A8A),
+                                    backgroundColor: Theme.of(
+                                      context,
+                                    ).colorScheme.primaryContainer,
                                     onPressed: _submitForm,
                                   ),
 
-                            const SizedBox(height: 24),
-                            const Center(
+                            SizedBox(height: 24),
+                            Center(
                               child: Text(
                                 '¿Ya tienes una cuenta?',
-                                style: TextStyle(color: Colors.black54),
+                                style: TextStyle(
+                                  color: Theme.of(
+                                    context,
+                                  ).colorScheme.onSurfaceVariant,
+                                ),
                               ),
                             ),
-                            const SizedBox(height: 12),
+                            SizedBox(height: 12),
 
                             PrimaryAuthButton(
                               text: 'Iniciar Sesión',
-                              backgroundColor: const Color(0xFF2C2C4E),
+                              backgroundColor: Theme.of(
+                                context,
+                              ).colorScheme.secondary,
+                              textColor: Theme.of(
+                                context,
+                              ).colorScheme.onSecondary,
                               onPressed: isLoading
                                   ? () {}
                                   : () => context.goNamed(AuthRoutes.loginName),
                             ),
-                            const SizedBox(height: 40),
+                            SizedBox(height: 40),
                           ],
                         ),
                       ),

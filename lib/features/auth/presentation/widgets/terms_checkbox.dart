@@ -30,23 +30,23 @@ class _TermsCheckboxState extends State<TermsCheckbox> {
                 widget.onChanged!(_isChecked);
               }
             },
-            activeColor: const Color(0xFF1E3A8A),
+            activeColor: Theme.of(context).colorScheme.primary,
           ),
         ),
-        const SizedBox(width: 12),
+        SizedBox(width: 12),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
+              Text(
                 'Términos del servicio',
                 style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
               ),
-              const SizedBox(height: 4),
+              SizedBox(height: 4),
               RichText(
-                text: const TextSpan(
+                text: TextSpan(
                   style: TextStyle(
-                    color: Colors.black54,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
                     fontSize: 12,
                     height: 1.4,
                   ),
@@ -55,7 +55,7 @@ class _TermsCheckboxState extends State<TermsCheckbox> {
                     TextSpan(
                       text: 'términos y condiciones',
                       style: TextStyle(
-                        color: Color(0xFF1E3A8A),
+                        color: Theme.of(context).colorScheme.primary,
                         fontWeight: FontWeight.w600,
                       ),
                     ),

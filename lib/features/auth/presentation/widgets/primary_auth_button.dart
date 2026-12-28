@@ -4,15 +4,15 @@ class PrimaryAuthButton extends StatelessWidget {
   final String text;
   final double fontSize;
   final VoidCallback onPressed;
-  final Color backgroundColor;
-  final Color textColor;
+  final Color? backgroundColor;
+  final Color? textColor;
 
   const PrimaryAuthButton({
     super.key,
     required this.text,
     required this.onPressed,
-    this.backgroundColor = const Color(0xFF2C2C4E),
-    this.textColor = Colors.white,
+    this.backgroundColor,
+    this.textColor,
     this.fontSize = 16,
   });
 
@@ -24,13 +24,14 @@ class PrimaryAuthButton extends StatelessWidget {
       child: ElevatedButton(
         onPressed: onPressed,
         style: ElevatedButton.styleFrom(
-          backgroundColor: backgroundColor,
+          backgroundColor:
+              backgroundColor ?? Theme.of(context).colorScheme.primaryContainer,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
         ),
         child: Text(
           text,
           style: TextStyle(
-            color: textColor,
+            color: textColor ?? Theme.of(context).colorScheme.onPrimary,
             fontWeight: FontWeight.bold,
             fontSize: fontSize,
           ),
