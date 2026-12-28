@@ -19,7 +19,7 @@ class Validators {
 
   static String? email(String? value) {
     if (value == null || value.isEmpty) return 'Ingresa un correo electrónico';
-    final emailRegExp = RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$');
+    final emailRegExp = RegExp(r'^[\w.+-]+@([\w-]+\.)+[a-zA-Z]{2,}$');
     if (!emailRegExp.hasMatch(value)) return 'Formato de correo inválido';
     return null;
   }
