@@ -8,8 +8,10 @@ class WelcomePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+
     return Scaffold(
-      backgroundColor: const Color(0xFFE3F0F8),
+      backgroundColor: colorScheme.surface,
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 24.0),
@@ -18,52 +20,44 @@ class WelcomePage extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               const Spacer(),
-              const Icon(
+              Icon(
                 Icons.hexagon_outlined,
                 size: 60,
-                color: Colors.black87,
+                color: colorScheme.secondary,
               ),
               const SizedBox(height: 16),
-              const Text(
-                'Fruty\nExpress',
+              Text(
+                'Fruti\nExpress',
                 style: TextStyle(
                   fontSize: 32,
                   fontWeight: FontWeight.bold,
                   height: 1.1,
+                  color: colorScheme.primary,
                 ),
                 textAlign: TextAlign.center,
               ),
-
               const Spacer(),
-
-              const Text(
+              Text(
                 '¿No tienes una cuenta?',
                 textAlign: TextAlign.center,
-                style: TextStyle(color: Colors.black54),
+                style: TextStyle(color: colorScheme.onSurfaceVariant),
               ),
               const SizedBox(height: 16),
-
               PrimaryAuthButton(
                 text: 'Regístrate con email',
-                onPressed: () {
-                  context.goNamed(AuthRoutes.registerName);
-                },
+                onPressed: () => context.goNamed(AuthRoutes.registerName),
               ),
-
               const SizedBox(height: 24),
-
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   const Text('¿Ya eres miembro? '),
                   GestureDetector(
-                    onTap: () {
-                      context.goNamed(AuthRoutes.loginName);
-                    },
-                    child: const Text(
+                    onTap: () => context.goNamed(AuthRoutes.loginName),
+                    child: Text(
                       'Inicia Sesión',
                       style: TextStyle(
-                        color: Color(0xFF1E40AF),
+                        color: colorScheme.tertiary,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
