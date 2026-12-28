@@ -44,14 +44,14 @@ class _LoginPageState extends State<LoginPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF1E3A8A),
+      backgroundColor: Theme.of(context).colorScheme.primaryContainer,
       body: BlocConsumer<AuthCubit, AuthState>(
         listener: (context, state) {
           if (state is AuthError) {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
                 content: Text(state.message),
-                backgroundColor: Colors.red,
+                backgroundColor: Theme.of(context).colorScheme.error,
               ),
             );
           }
@@ -68,7 +68,7 @@ class _LoginPageState extends State<LoginPage> {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Padding(
-                    padding: const EdgeInsets.only(
+                    padding: EdgeInsets.only(
                       top: 60,
                       left: 24,
                       right: 24,
@@ -83,55 +83,62 @@ class _LoginPageState extends State<LoginPage> {
                             width: double.infinity,
                             height: 120,
                             decoration: BoxDecoration(
-                              color: Colors.white.withValues(alpha: 0.1),
+                              color: Theme.of(
+                                context,
+                              ).colorScheme.onPrimary.withValues(alpha: 0.1),
                               borderRadius: BorderRadius.circular(12),
                             ),
-                            child: const Center(
+                            child: Center(
                               child: Icon(
                                 Icons.image,
                                 size: 60,
-                                color: Colors.white,
+                                color: Theme.of(context).colorScheme.onPrimary,
                               ),
                             ),
                           ),
-                          const SizedBox(height: 16),
+                          SizedBox(height: 16),
                           Text(
                             '¡Hola! Bienvenido de nuevo',
                             style: Theme.of(context).textTheme.headlineMedium
                                 ?.copyWith(
                                   fontWeight: FontWeight.bold,
-                                  color: Colors.white,
+                                  color: Theme.of(
+                                    context,
+                                  ).colorScheme.onPrimary,
                                 ),
                             textAlign: TextAlign.center,
                           ),
-                          const SizedBox(height: 5),
+                          SizedBox(height: 5),
                           Text(
                             'Inicia sesión para continuar',
                             style: Theme.of(context).textTheme.bodyMedium
-                                ?.copyWith(color: Colors.grey[500]),
+                                ?.copyWith(
+                                  color: Theme.of(context).colorScheme.onPrimary
+                                      .withValues(alpha: 0.7),
+                                ),
                             textAlign: TextAlign.center,
                           ),
-                          const SizedBox(height: 15),
+                          SizedBox(height: 15),
                           CustomTextField(
                             label: 'Correo electrónico',
                             hintText: 'ejemplo@correo.com',
                             controller: _emailController,
                             inputFormatters: [AppFormatters.email],
-                            colorLabel: Colors.white,
+                            colorLabel: Theme.of(context).colorScheme.onPrimary,
                             validator: Validators.email,
                             enabled: !isLoading,
                           ),
-                          const SizedBox(height: 16),
+                          SizedBox(height: 16),
                           CustomTextField(
                             label: 'Contraseña',
                             hintText: '********',
                             controller: _passwordController,
                             isPassword: true,
-                            colorLabel: Colors.white,
+                            colorLabel: Theme.of(context).colorScheme.onPrimary,
                             validator: Validators.loginPassword,
                             enabled: !isLoading,
                           ),
-                          const SizedBox(height: 8),
+                          SizedBox(height: 8),
                           Row(
                             children: [
                               TextButton(
@@ -140,16 +147,19 @@ class _LoginPageState extends State<LoginPage> {
                                     EdgeInsets.zero,
                                   ),
                                   minimumSize: WidgetStateProperty.all<Size>(
-                                    const Size(0, 0),
+                                    Size(0, 0),
                                   ),
                                   tapTargetSize:
                                       MaterialTapTargetSize.shrinkWrap,
+                                  
                                 ),
                                 onPressed: () {},
-                                child: const Text(
+                                child: Text(
                                   '¿Olvidaste tu contraseña?',
                                   style: TextStyle(
-                                    color: Colors.blueAccent,
+                                    color: Theme.of(
+                                      context,
+                                    ).colorScheme.onPrimary,
                                     fontSize: 12,
                                   ),
                                 ),
@@ -157,19 +167,25 @@ class _LoginPageState extends State<LoginPage> {
                             ],
                           ),
 
-                          const SizedBox(height: 25),
+                          SizedBox(height: 25),
 
                           isLoading
-                              ? const Center(
+                              ? Center(
                                   child: CircularProgressIndicator(
-                                    color: Colors.white,
+                                    color: Theme.of(
+                                      context,
+                                    ).colorScheme.onPrimary,
                                   ),
                                 )
                               : PrimaryAuthButton(
                                   text: 'Iniciar sesión',
                                   fontSize: 18,
-                                  backgroundColor: Colors.white,
-                                  textColor: const Color(0xFF1E3A8A),
+                                  backgroundColor: Theme.of(
+                                    context,
+                                  ).colorScheme.secondaryContainer,
+                                  textColor: Theme.of(
+                                    context,
+                                  ).colorScheme.onSecondary,
                                   onPressed: _submitForm,
                                 ),
                         ],
@@ -180,19 +196,19 @@ class _LoginPageState extends State<LoginPage> {
                     clipper: LoginBottomClipper(),
                     child: Container(
                       width: double.infinity,
-                      color: Colors.white,
-                      padding: const EdgeInsets.fromLTRB(24, 56, 24, 32),
+                      color: Theme.of(context).colorScheme.surface,
+                      padding: EdgeInsets.fromLTRB(24, 56, 24, 32),
                       child: Column(
                         children: [
-                          const SizedBox(height: 16),
-                          const Text(
+                          SizedBox(height: 16),
+                          Text(
                             "¿No tienes una cuenta?",
                             style: TextStyle(
-                              color: Color.fromARGB(206, 0, 0, 0),
+                              color: Theme.of(context).colorScheme.onSurface,
                             ),
                           ),
 
-                          const SizedBox(height: 16),
+                          SizedBox(height: 16),
 
                           Row(
                             children: [
@@ -211,12 +227,16 @@ class _LoginPageState extends State<LoginPage> {
                             ],
                           ),
 
-                          const SizedBox(height: 16),
+                          SizedBox(height: 16),
 
                           PrimaryAuthButton(
                             text: 'Regístrate con tu correo electrónico',
-                            backgroundColor: const Color(0xFF2C2C4E),
-                            textColor: Colors.white,
+                            backgroundColor: Theme.of(
+                              context,
+                            ).colorScheme.secondaryFixedDim,
+                            textColor: Theme.of(
+                              context,
+                            ).colorScheme.onSecondary,
                             onPressed: isLoading
                                 ? () {}
                                 : () =>
