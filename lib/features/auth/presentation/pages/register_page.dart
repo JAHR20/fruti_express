@@ -177,7 +177,7 @@ class _RegisterPageState extends State<RegisterPage> {
                                     ),
                                   )
                                 : PrimaryAuthButton(
-                                    text: 'Register',
+                                    text: 'Registrarme',
                                     backgroundColor: const Color(0xFF1E3A8A),
                                     onPressed: _submitForm,
                                   ),
