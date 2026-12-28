@@ -201,7 +201,9 @@ class _LoginPageState extends State<LoginPage> {
                                   iconPath: AppAssets.googleLogo,
                                   onPressed: () {
                                     if (!isLoading) {
-                                      context.read<AuthCubit>().signInWithGoogle();
+                                      context
+                                          .read<AuthCubit>()
+                                          .signInWithGoogle();
                                     }
                                   },
                                 ),

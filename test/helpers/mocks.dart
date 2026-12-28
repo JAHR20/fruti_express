@@ -27,6 +27,7 @@ import 'package:fruti_express_jahr_admin/features/users/data/datasources/user_re
 import 'package:fruti_express_jahr_admin/features/users/domain/entities/app_user.dart';
 import 'package:fruti_express_jahr_admin/features/users/domain/enums/user_role.dart';
 import 'package:fruti_express_jahr_admin/features/users/domain/repositories/user_repository.dart';
+import 'package:fruti_express_jahr_admin/features/users/presentation/cubits/edit_profile_cubit.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -95,6 +96,8 @@ class MockContactService extends Mock implements ContactService {}
 class MockDriverOrdersCubit extends Mock implements DriverOrdersCubit {}
 
 class MockAuthCubit extends Mock implements AuthCubit {}
+
+class MockEditProfileCubit extends Mock implements EditProfileCubit {}
 
 SupabaseClient buildMockSupabaseClient() {
   final client = MockSupabaseClient();
