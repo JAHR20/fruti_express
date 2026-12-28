@@ -9,7 +9,7 @@ class WelcomePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFE3F0F8), 
+      backgroundColor: const Color(0xFFE3F0F8),
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 24.0),
@@ -18,7 +18,11 @@ class WelcomePage extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               const Spacer(),
-              const Icon(Icons.hexagon_outlined, size: 60, color: Colors.black87),
+              const Icon(
+                Icons.hexagon_outlined,
+                size: 60,
+                color: Colors.black87,
+              ),
               const SizedBox(height: 16),
               const Text(
                 'Fruty\nExpress',
@@ -29,32 +33,32 @@ class WelcomePage extends StatelessWidget {
                 ),
                 textAlign: TextAlign.center,
               ),
-              
+
               const Spacer(),
-            
+
               const Text(
                 '¿No tienes una cuenta?',
                 textAlign: TextAlign.center,
                 style: TextStyle(color: Colors.black54),
               ),
               const SizedBox(height: 16),
-              
+
               PrimaryAuthButton(
                 text: 'Regístrate con email',
                 onPressed: () {
                   context.goNamed(AuthRoutes.registerName);
                 },
               ),
-              
+
               const SizedBox(height: 24),
-              
+
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   const Text('¿Ya eres miembro? '),
                   GestureDetector(
                     onTap: () {
-                      context.goNamed(AuthRoutes.loginName); 
+                      context.goNamed(AuthRoutes.loginName);
                     },
                     child: const Text(
                       'Inicia Sesión',

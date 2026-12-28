@@ -30,7 +30,7 @@ class AuthCubit extends Cubit<AuthState> {
        _checkAuthStatusUseCase = checkAuthStatusUseCase,
        _signInWithGoogleUseCase = signInWithGoogleUseCase,
        super(const AuthState.initial()) {
-        _authSubscription = authStateChangesUseCase().listen(
+    _authSubscription = authStateChangesUseCase().listen(
       (user) {
         if (user != null) {
           emit(AuthState.authenticated(user));
@@ -46,9 +46,7 @@ class AuthCubit extends Cubit<AuthState> {
     emit(const AuthState.loading());
     final result = await _checkAuthStatusUseCase().run();
     result.fold(
-      (failure) => emit(
-        AuthState.error(translateFailure(failure)),
-      ),
+      (failure) => emit(AuthState.error(translateFailure(failure))),
       (user) => user != null
           ? emit(AuthState.authenticated(user))
           : emit(const AuthState.unauthenticated()),

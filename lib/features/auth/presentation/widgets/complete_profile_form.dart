@@ -5,7 +5,7 @@ import 'package:fruti_express_jahr_admin/features/users/domain/entities/user_pro
 import '../../../../core/widgets/custom_text_field.dart';
 
 class CompleteProfileForm extends StatefulWidget {
-  final UserProfile initialProfile; 
+  final UserProfile initialProfile;
   final void Function(UserProfile profile) onSubmit;
   final bool isSaving;
 
@@ -77,11 +77,13 @@ class _CompleteProfileFormState extends State<CompleteProfileForm> {
       child: Container(
         padding: const EdgeInsets.all(24),
         decoration: BoxDecoration(
-          color: Colors.grey.shade500,
+          color: Theme.of(context).colorScheme.surface,
           borderRadius: BorderRadius.circular(24),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withValues(alpha: 0.04),
+              color: Theme.of(
+                context,
+              ).colorScheme.shadow.withValues(alpha: 0.04),
               blurRadius: 20,
               offset: const Offset(0, 8),
             ),
@@ -92,7 +94,6 @@ class _CompleteProfileFormState extends State<CompleteProfileForm> {
           children: [
             CustomTextField(
               label: 'Nombre',
-              colorLabel: Colors.black87,
               hintText: 'Ej. Juan',
               controller: _firstNameController,
               inputFormatters: [AppFormatters.name],
@@ -102,7 +103,6 @@ class _CompleteProfileFormState extends State<CompleteProfileForm> {
             const SizedBox(height: 16),
             CustomTextField(
               label: 'Apellido paterno',
-              colorLabel: Colors.black87,
               hintText: 'Ej. Pérez',
               controller: _paternalController,
               inputFormatters: [AppFormatters.name],
@@ -112,7 +112,6 @@ class _CompleteProfileFormState extends State<CompleteProfileForm> {
             const SizedBox(height: 16),
             CustomTextField(
               label: 'Apellido materno (opcional)',
-              colorLabel: Colors.black87,
               hintText: 'Ej. López',
               controller: _maternalController,
               inputFormatters: [AppFormatters.name],
@@ -121,7 +120,6 @@ class _CompleteProfileFormState extends State<CompleteProfileForm> {
             const SizedBox(height: 16),
             CustomTextField(
               label: 'Alias (opcional)',
-              colorLabel: Colors.black87,
               hintText: 'Ej. Juanito',
               controller: _aliasController,
               inputFormatters: [AppFormatters.denyNewLines],
@@ -130,7 +128,6 @@ class _CompleteProfileFormState extends State<CompleteProfileForm> {
             const SizedBox(height: 16),
             CustomTextField(
               label: 'Teléfono',
-              colorLabel: Colors.black87,
               hintText: 'Ej. 5512345678',
               controller: _phoneController,
               keyboardType: TextInputType.phone,
@@ -140,15 +137,15 @@ class _CompleteProfileFormState extends State<CompleteProfileForm> {
               validator: Validators.phone,
             ),
             const SizedBox(height: 32),
-            
+
             SizedBox(
               width: double.infinity,
               height: 56,
               child: ElevatedButton(
                 onPressed: widget.isSaving ? null : _handleSubmit,
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.blue.shade900, 
-                  foregroundColor: Colors.white,
+                  backgroundColor: Theme.of(context).colorScheme.primary,
+                  foregroundColor: Theme.of(context).colorScheme.onPrimary,
                   elevation: 0,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(16),
@@ -158,14 +155,14 @@ class _CompleteProfileFormState extends State<CompleteProfileForm> {
                     ? const SizedBox(
                         width: 24,
                         height: 24,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2.5,
-                          valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
-                        ),
+                        child: CircularProgressIndicator(strokeWidth: 2.5),
                       )
                     : const Text(
                         'Guardar y continuar',
-                        style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
               ),
             ),

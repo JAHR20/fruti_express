@@ -10,5 +10,6 @@ sealed class AuthState with _$AuthState {
   const factory AuthState.authenticated(AppUser user) = AuthAuthenticated;
   const factory AuthState.unauthenticated() = AuthUnauthenticated;
   const factory AuthState.error(String message) = AuthError;
-  const factory AuthState.emailConfirmationPending() = AuthEmailConfirmationPending;
+  const factory AuthState.emailConfirmationPending() =
+      AuthEmailConfirmationPending;
 }

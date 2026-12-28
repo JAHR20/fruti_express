@@ -7,13 +7,7 @@ class RegisterUseCase {
 
   RegisterUseCase(this.repository);
 
-  ResultTask<AppUser?> call({
-    required String email,
-    required String password,
-  }) {
-    return repository.register(
-      email: email,
-      password: password,
-    );
+  ResultTask<AppUser?> call({required String email, required String password}) {
+    return repository.register(email: email, password: password);
   }
 }

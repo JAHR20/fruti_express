@@ -13,14 +13,25 @@ class CompleteProfilePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+
     return Scaffold(
-      backgroundColor: Colors.grey[50], // 🌟 Fondo ligeramente gris para contraste
+      backgroundColor: colorScheme.surfaceContainerLow,
       appBar: AppBar(
-        title: const Text('Tu Perfil', style: TextStyle(fontWeight: FontWeight.w600)),
+        title: const Text(
+          'Tu Perfil',
+          style: TextStyle(fontWeight: FontWeight.w600),
+        ),
         centerTitle: true,
-        backgroundColor: Colors.transparent, // 🌟 AppBar limpia
+        backgroundColor: Colors.transparent,
         elevation: 0,
         automaticallyImplyLeading: false,
+        actions: [
+          TextButton(
+            onPressed: () => context.read<AuthCubit>().logout(),
+            child: const Text('Cerrar sesión'),
+          ),
+        ],
       ),
       body: BlocConsumer<EditProfileCubit, EditProfileState>(
         listener: (context, state) {
@@ -30,13 +41,22 @@ class CompleteProfilePage extends StatelessWidget {
             },
             error: (message) {
               ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text(message), backgroundColor: Colors.red),
+                SnackBar(
+                  content: Text(
+                    message,
+                    style: TextStyle(color: colorScheme.onError),
+                  ),
+                  backgroundColor: colorScheme.error,
+                ),
               );
             },
           );
         },
         builder: (context, state) {
-          final isSaving = state.maybeWhen(saving: () => true, orElse: () => false);
+          final isSaving = state.maybeWhen(
+            saving: () => true,
+            orElse: () => false,
+          );
 
           return SingleChildScrollView(
             physics: const BouncingScrollPhysics(),
@@ -44,38 +64,47 @@ class CompleteProfilePage extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                // 🌟 Encabezado más amigable y visual
                 Container(
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
-                    color: Colors.blue.shade500.withValues(alpha: 0.1),
+                    color: colorScheme.primary.withValues(alpha: 0.1),
                     shape: BoxShape.circle,
                   ),
-                  child: const Icon(Icons.person_outline_rounded, size: 48, color: Colors.blueAccent),
+                  child: Icon(
+                    Icons.person_outline_rounded,
+                    size: 48,
+                    color: colorScheme.primary,
+                  ),
                 ),
                 const SizedBox(height: 24),
-                const Text(
+                Text(
                   '¡Ya casi terminamos!',
-                  style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: Colors.black87),
+                  style: TextStyle(
+                    fontSize: 24,
+                    fontWeight: FontWeight.bold,
+                    color: colorScheme.onSurface,
+                  ),
                   textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: 8),
-                const Text(
+                Text(
                   'Solo necesitamos unos datos más para personalizar tu experiencia.',
-                  style: TextStyle(fontSize: 15, color: Colors.black54, height: 1.4),
+                  style: TextStyle(
+                    fontSize: 15,
+                    color: colorScheme.onSurfaceVariant,
+                    height: 1.4,
+                  ),
                   textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: 32),
-                
-                // 🌟 El formulario
                 CompleteProfileForm(
                   initialProfile: currentUser.profile,
                   isSaving: isSaving,
                   onSubmit: (updatedProfile) {
                     context.read<EditProfileCubit>().updateProfile(
-                          currentUser: currentUser,
-                          profileToEdit: updatedProfile,
-                        );
+                      currentUser: currentUser,
+                      profileToEdit: updatedProfile,
+                    );
                   },
                 ),
                 const SizedBox(height: 32),
