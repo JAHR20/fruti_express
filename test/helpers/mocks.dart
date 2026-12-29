@@ -15,6 +15,7 @@ import 'package:fruti_express_jahr_admin/features/inventory/data/datasources/inv
 import 'package:fruti_express_jahr_admin/features/inventory/domain/repositories/inventory_repository.dart';
 import 'package:fruti_express_jahr_admin/features/orders/domain/entities/order.dart';
 import 'package:fruti_express_jahr_admin/features/orders/domain/services/contact_service.dart';
+import 'package:fruti_express_jahr_admin/features/orders/presentation/cubits/customer_orders_cubit.dart';
 import 'package:fruti_express_jahr_admin/features/orders/presentation/cubits/driver_orders_cubit.dart';
 import 'package:fruti_express_jahr_admin/features/payments/presentation/cubits/payment_verification_cubit.dart';
 import 'package:fruti_express_jahr_admin/features/products/data/datasources/product_remote_datasource.dart';
@@ -98,6 +99,8 @@ class MockDriverOrdersCubit extends Mock implements DriverOrdersCubit {}
 class MockAuthCubit extends Mock implements AuthCubit {}
 
 class MockEditProfileCubit extends Mock implements EditProfileCubit {}
+
+class MockCustomerOrdersCubit extends Mock implements CustomerOrdersCubit {}
 
 SupabaseClient buildMockSupabaseClient() {
   final client = MockSupabaseClient();

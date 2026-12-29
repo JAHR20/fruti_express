@@ -218,6 +218,7 @@ class _CustomerOrderCard extends StatelessWidget {
   }
 
   String _formatDate(DateTime date) {
+    date = date.toLocal();
     const months = [
       'ene',
       'feb',
@@ -301,7 +302,7 @@ class _ConfirmationCodeState extends State<_ConfirmationCode> {
                 letterSpacing: 16,
                 color: _isVisible
                     ? colorScheme.onPrimaryContainer
-                    : colorScheme.primaryFixed.withValues(alpha: 1),
+                    : colorScheme.onPrimaryContainer,
               ),
             ),
           ),
