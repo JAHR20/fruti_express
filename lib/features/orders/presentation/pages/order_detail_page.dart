@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:fruti_express_jahr_admin/core/theme/app_colors_extension.dart';
 import 'package:fruti_express_jahr_admin/core/enums/payment_method_type.dart';
 import 'package:fruti_express_jahr_admin/core/utils/currency_formatter.dart';
 import 'package:fruti_express_jahr_admin/features/orders/domain/entities/order.dart';
@@ -66,7 +67,7 @@ class OrderDetailPage extends StatelessWidget {
                 child: DriverQuickActions(
                   phone: order.customerPhoneSnapshot,
                   address: order.addressSnapshot,
-                  contactService: ContactServiceImpl(),
+                  contactService: contactService ?? ContactServiceImpl(),
                 ),
               ),
               const SizedBox(height: 12),
@@ -155,7 +156,8 @@ class OrderDetailPage extends StatelessWidget {
                   if (order.appliedDiscounts > 0)
                     _SummaryRow(
                       label: 'Descuentos',
-                      value: CurrencyFormatter.format(order.appliedDiscounts),
+                      value:
+                          '-${CurrencyFormatter.format(order.appliedDiscounts)}',
                       color: colorScheme.primary,
                     ),
                   const Divider(height: 16),
@@ -290,11 +292,13 @@ class _StatusSection extends StatelessWidget {
   Color _statusColor(BuildContext context, OrderStatus status) {
     final colorScheme = Theme.of(context).colorScheme;
     return switch (status) {
-      OrderStatus.pendingPayment => Colors.orange,
+      OrderStatus.pendingPayment => colorScheme.secondary,
       OrderStatus.confirmed => colorScheme.primary,
-      OrderStatus.preparing => Colors.purple,
-      OrderStatus.onTheWay => Colors.teal,
-      OrderStatus.delivered => Colors.green,
+      OrderStatus.preparing => colorScheme.tertiary,
+      OrderStatus.onTheWay =>
+        Theme.of(context).extension<AppColorsExtension>()?.logistics ??
+            colorScheme.tertiary,
+      OrderStatus.delivered => colorScheme.primary,
       OrderStatus.cancelled => colorScheme.error,
     };
   }
@@ -484,9 +488,7 @@ class _ConfirmationCodeState extends State<_ConfirmationCode> {
               fontSize: 48,
               fontWeight: FontWeight.bold,
               letterSpacing: 20,
-              color: _isVisible
-                  ? colorScheme.primary
-                  : colorScheme.outlineVariant,
+              color: colorScheme.primary,
             ),
           ),
           const SizedBox(height: 8),
@@ -567,9 +569,13 @@ class _InfoRow extends StatelessWidget {
               color: colorScheme.onSurfaceVariant,
             ),
           ),
-          Text(
-            value,
-            style: theme.textTheme.bodyMedium?.copyWith(fontSize: 13),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              value,
+              textAlign: TextAlign.end,
+              style: theme.textTheme.bodyMedium?.copyWith(fontSize: 13),
+            ),
           ),
         ],
       ),
